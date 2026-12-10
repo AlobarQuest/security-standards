@@ -108,7 +108,7 @@ artifact_class = "deployed"
 deploy_target = "~/.claude/bin/activate-checkout.sh"
 mode = "755"
 
-# code-standards' two Claude Code hooks, registered so ~/.claude/OWNERSHIP.md names their source
+# code-standards' three Claude Code hooks, registered so ~/.claude/OWNERSHIP.md names their source
 # and owner (design: control-plane hooks are hosted artifacts). `deployed` is the only class the
 # "Deployed artifacts -> source of truth" table renders, so it is the class that satisfies that.
 # Consequences, both by design:
@@ -135,6 +135,15 @@ home_repo = "code-standards"
 source = "hooks/quality-gate.sh"
 artifact_class = "deployed"
 deploy_target = "~/.claude/hooks/quality-gate.sh"
+mode = "755"
+
+[[tool]]
+name = "format-on-edit.sh"
+lane = "detect"
+home_repo = "code-standards"
+source = "hooks/format-on-edit.sh"
+artifact_class = "deployed"
+deploy_target = "~/.claude/hooks/format-on-edit.sh"
 mode = "755"
 
 # ───────────────────── Control-plane host (version-control home of ~/.claude/) ─────────────────────
@@ -189,7 +198,7 @@ name = "code-standards"
 path = "~/Developer/code-standards"
 class = "tool-home"
 lane = "detect"
-owns = ["code_standards (python CLI)", "correction-recorder.sh", "quality-gate.sh"]
+owns = ["code_standards (python CLI)", "correction-recorder.sh", "quality-gate.sh", "format-on-edit.sh"]
 
 [[repo]]
 name = "factory-runner"
