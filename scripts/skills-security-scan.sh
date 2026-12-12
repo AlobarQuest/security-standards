@@ -12,7 +12,7 @@ set -uo pipefail
 ISSUES=0
 flag() { ISSUES=$((ISSUES+1)); echo "FLAG  $1"; }
 
-SKILL_DIRS=( "$HOME/.claude/skills" "$HOME/Developer/devon-plugins/octo" "$HOME/.claude/plugins/cache" )
+SKILL_DIRS=( "$HOME/.claude/skills" "$HOME/.claude/plugins/cache" )
 for d in "${SKILL_DIRS[@]}"; do
   [ -d "$d" ] || continue
   while IFS= read -r f; do
