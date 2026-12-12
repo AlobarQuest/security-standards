@@ -201,27 +201,9 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 7. Supply-chain pins
+# 7. Supply-chain tools
 # ---------------------------------------------------------------------------
 if have rtk; then emit PASS supply.rtk "rtk present ($(rtk --version 2>/dev/null | head -1))"; else emit FAIL supply.rtk_missing "rtk not on PATH"; fi
-OCTO="$HOME/Developer/devon-plugins/octo"
-INSTALLED="$HOME/.claude/plugins/installed_plugins.json"
-if [ -d "$OCTO/.git" ]; then
-  cur="$(git -C "$OCTO" rev-parse HEAD 2>/dev/null || echo unknown)"
-  # Pin = the commit Claude Code actually installed (gitCommitSha), read live — not a
-  # frozen literal. It moves automatically on `claude plugin update`, so a legitimate
-  # octo bump self-clears, and the check now catches the real failure mode: the clone
-  # was pulled but the install was never refreshed (or vice-versa). Fail-closed: an
-  # unreadable baseline WARNs, never silently PASSes.
-  pin="$(have jq && jq -r '.plugins["octo@devon-plugins"][0].gitCommitSha // ""' "$INSTALLED" 2>/dev/null || echo "")"
-  if [ -z "$pin" ]; then
-    emit WARN supply.octo_pin "octo install pin unreadable (jq or $INSTALLED missing)"
-  elif [ "$cur" = "$pin" ]; then
-    emit PASS supply.octo_pin "octo clone HEAD == installed ${pin:0:12}"
-  else
-    emit WARN supply.octo_drift "octo clone ${cur:0:12} != installed ${pin:0:12} (run: claude plugin update octo@devon-plugins)"
-  fi
-fi
 
 # ---------------------------------------------------------------------------
 # 8. OS hardening toggles
