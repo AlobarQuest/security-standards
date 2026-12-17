@@ -9,7 +9,7 @@ dev = [
   "jsonschema>=4.26.0",
   "pyyaml>=6.0.4",
   "psycopg[binary]>=3.3.9",
-  "ruff>=0.17.6",
+  "ruff>=0.17.7",
   "pyright==1.1.414",
 ]
 events = ["jsonschema>=4.26.0", "psycopg[binary]>=3.3.9", "pyyaml>=6.0.4"]
@@ -22,7 +22,7 @@ dev = [
   "jsonschema>=4.26.0",
   "pyyaml>=6.0.4",
   "psycopg[binary]>=3.3.9",
-  "ruff>=0.17.6",
+  "ruff>=0.17.7",
   "pyright==1.1.414",
 ]
 
