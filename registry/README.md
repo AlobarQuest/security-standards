@@ -33,8 +33,6 @@ reality — the weekly audit review and later-phase cross-checks are the defense
 - `factory_events` rejects direct emits whose actor is not a registered agent_id.
 - Any registered id validates regardless of `status` (`reserved`/`retired` are
   documentation) — historical replays stay valid forever.
-- **Per-provider chore:** every new provider repo adopting `bin/provider-agent`
-  needs a `<repo>-provider-agent` entry here, or its events fall back.
 - Identity declaration: session-spawning runtimes set `FACTORY_AGENT_ID` (stamped
   into the high-power log by the PostToolUse hook); the 4AM change-window agent threads
   its actor in-code through the change-manager API.
