@@ -1,3 +1,7 @@
+import subprocess
+
+import pytest
+
 from security_scan import repo
 
 
@@ -24,6 +28,40 @@ def test_grep_history_finds_removed_secret(git_repo):
     git_repo.commit("remove secret")
     assert repo.grep_tracked(git_repo.path, r"0\.[0-9a-f-]{36}\.") == []
     assert repo.grep_history(git_repo.path, r"0\.[0-9a-f-]{36}\.")  # still in history (non-empty)
+
+
+def test_grep_history_reports_every_matching_commit_newest_first(git_repo):
+    """More commits than parallel parts, with matches in several parts and on another branch."""
+
+    def git(*args):
+        cmd = ["git", *args]
+        out = subprocess.run(cmd, cwd=git_repo.path, check=True, capture_output=True, text=True)
+        return out.stdout.strip()
+
+    matching = []
+    for n in range(10):
+        if n == 8:
+            git("checkout", "-q", "-b", "side")
+        git_repo.write(f"f{n}.txt", "needle\n" if n in (0, 3, 5, 9) else "clean\n")
+        git_repo.commit(f"c{n}")
+        if n in (0, 3, 5, 9):
+            matching.append(git("rev-parse", "HEAD"))
+    git("checkout", "-q", "--detach", "HEAD~2")
+    assert sorted(repo.grep_history(git_repo.path, "needle")) == sorted(matching)
+    order = git("rev-list", "--all").splitlines()
+    assert repo.grep_history(git_repo.path, "needle") == [s for s in order if s in matching]
+
+
+def test_grep_history_of_a_repo_with_no_commits_is_empty(git_repo):
+    assert repo.grep_history(git_repo.path, "needle") == []
+
+
+def test_grep_history_raises_when_git_fails(git_repo):
+    """An unreadable history must never look like a clean one."""
+    git_repo.write("a.txt", "x\n")
+    git_repo.commit()
+    with pytest.raises(subprocess.CalledProcessError):
+        repo.grep_history(git_repo.path, "(")
 
 
 def test_is_ignored(git_repo):

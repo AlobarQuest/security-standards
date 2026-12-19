@@ -1,7 +1,13 @@
+import os
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+
+# A history search diffs every commit, which outgrows the limit the other git calls get.
+_HISTORY_TIMEOUT_S = 300
+_HISTORY_WORKERS = min(4, os.cpu_count() or 1)
 
 
 @dataclass
@@ -52,11 +58,34 @@ def grep_tracked(repo_path, pattern: str) -> list[Hit]:
     return hits
 
 
+def _history_git(repo_path, *args, stdin: str | None = None) -> list[str]:
+    """The lines a git command prints. Raises when git fails: an unread history isn't clean."""
+    return subprocess.run(
+        ["git", *args],
+        cwd=repo_path,
+        input=stdin,
+        capture_output=True,
+        text=True,
+        timeout=_HISTORY_TIMEOUT_S,
+        check=True,
+    ).stdout.splitlines()
+
+
 def grep_history(repo_path, pattern: str) -> list[str]:
     """Commit SHAs whose diff added or removed a line matching the pattern.
-    Uses `git log --all -G<pattern>`. Returns full SHAs (newest first); empty if none."""
-    res = _git(repo_path, "log", "--all", "-G", pattern, "--format=%H")
-    return [s for s in res.stdout.splitlines() if s]
+    Runs `git log -G<pattern>` over every ref's commits, split between parallel processes.
+    Returns full SHAs (newest first); empty if none."""
+    commits = _history_git(repo_path, "rev-list", "--all")
+
+    def search(part: list[str]) -> list[str]:
+        args = ("log", "--no-walk", "--stdin", "-G", pattern, "--format=%H")
+        return _history_git(repo_path, *args, stdin="\n".join(part) + "\n")
+
+    # git log with no commits on stdin would search HEAD, so empty parts are dropped.
+    parts = [part for n in range(_HISTORY_WORKERS) if (part := commits[n::_HISTORY_WORKERS])]
+    with ThreadPoolExecutor(_HISTORY_WORKERS) as pool:
+        found = {sha for shas in pool.map(search, parts) for sha in shas}
+    return [sha for sha in commits if sha in found]
 
 
 def is_ignored(repo_path, path: str) -> bool:
