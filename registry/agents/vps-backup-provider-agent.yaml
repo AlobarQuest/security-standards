@@ -1,7 +1,7 @@
 schema: agent-identity/v1
 agent_id: vps-backup-provider-agent
 version: 1
-status: active
+status: retired
 runtime: claude-p-headless
 operator: devon
 environment: mini

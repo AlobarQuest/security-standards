@@ -16,8 +16,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# provider-agent session state (stateful claude -p threads)
-.provider-agent/sessions/
-
 # Build-session worktrees (see CLAUDE.md: build sessions get their own worktree).
 .worktrees/
