@@ -21,8 +21,8 @@ required_checks:
   executor: github-actions:security-scan.yml
 - id: session-scan-gate
   executor: hook:bws-scan-gate.sh
-- id: weekly-scan
-  executor: launchagent:com.devon.security-scan
+- id: nightly-scan
+  executor: launchagent:com.devon.infra-drift
 - id: factory-events-nightly
   executor: launchagent:com.devon.factory-events
 ---

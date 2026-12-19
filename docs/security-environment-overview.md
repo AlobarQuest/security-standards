@@ -49,7 +49,7 @@ flowchart TB
         direction TB
         L1["<b>PREVENT</b> — secrets live in Keychain / BWS (never inline);<br/>bws-write-guard hard-denies writing a live token to disk; read-guard"]:::prevent
         L2["<b>GATE</b> — permissions.deny blocks catastrophic cmds (rm -rf, sudo, dd, mkfs)<br/>and SURVIVES bypass mode; high-power-gate hook on high-power tools"]:::gate
-        L3["<b>BACKSTOP</b> — bws-scan-gate blocks finishing a session with a token leak;<br/>weekly drift scan; ~/.claude is a git repo = tamper-evidence"]:::backstop
+        L3["<b>BACKSTOP</b> — bws-scan-gate blocks finishing a session with a token leak;<br/>nightly drift scan; ~/.claude is a git repo = tamper-evidence"]:::backstop
         L4["<b>AUDIT</b> — every gated action appended to high-power-actions.jsonl; reviewed weekly"]:::audit
         L5["<b>AWARENESS</b> — CLAUDE.md rules + session discipline:<br/>don't mix read/triage with infra mutation; be explicit about WHY"]:::aware
         L1 --> L2 --> L3 --> L4 --> L5
@@ -84,7 +84,7 @@ flowchart TB
   ║              tokens-to-disk; read-guard                   ║
   ║ 2 GATE       permissions.deny (rm -rf/sudo/dd/mkfs) —     ║  block the catastrophic
   ║              survives bypass mode; high-power-gate hook   ║
-  ║ 3 BACKSTOP   session-end scan-gate; weekly drift scan;    ║  catch what slipped
+  ║ 3 BACKSTOP   session-end scan-gate; nightly drift scan;   ║  catch what slipped
   ║              ~/.claude git repo = tamper-evidence         ║
   ║ 4 AUDIT      high-power-actions.jsonl, reviewed weekly    ║  see what happened
   ║ 5 AWARENESS  CLAUDE.md rules + session discipline         ║  the human + agent know
