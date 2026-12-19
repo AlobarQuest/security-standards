@@ -16,3 +16,8 @@ verdict = "accept"
 by = "independent-reviewer (fresh-context Opus agent)"
 reason = "On origin/main this workflow has only a workflow_dispatch trigger and calls the factory-runner reusable workflow with an orchestrator work-unit id, so it checks no push or pull request. Its dispatcher is orchestrator (dispatch_workflow_id in config.py); project-standards onboard_checks reads its presence, and with factory-target.toml deleted in the same diff treats the repository as not a target. The remaining workflows here are untouched."
 recorded = "2026-12-19T23:04:08+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Yes\" (2026-12-19, answering: \"Do you approve deleting `factory-runner-pilot.yml` and `secret-fingerprint.yml` from security-standards and infraops-mcp-server?\")"
+recorded = "2026-12-19T23:13:16+00:00"
