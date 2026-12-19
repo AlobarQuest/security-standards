@@ -134,7 +134,7 @@ def _wiring(present: set[str]) -> list[dict]:
 
 def test_a_report_gives_one_event_of_ids_and_statuses_and_a_rerun_appends_nothing(memory_chain):
     _write(_report())
-    _wire(agents=("com.devon.security-scan",), hooks=("bws-scan-gate.sh",))
+    _wire(agents=("com.devon.infra-drift",), hooks=("bws-scan-gate.sh",))
     assert mac_conformance.adapt(RUN_AT) == 1
     (event,) = memory_chain.events
     assert event == {
@@ -163,7 +163,7 @@ def test_a_report_gives_one_event_of_ids_and_statuses_and_a_rerun_appends_nothin
                 "id": "drift-2",
                 "target": {"uuid": UUID_B, "name": "app-b"},
             },
-            *_wiring({"launchagent:com.devon.security-scan", "hook:bws-scan-gate.sh"}),
+            *_wiring({"launchagent:com.devon.infra-drift", "hook:bws-scan-gate.sh"}),
         ],
         "authority_grant": None,
         "correlation_id": None,
@@ -527,7 +527,7 @@ MEMBER_DECLARATIONS = {
     "alobarquest/project-standards": {"launchagent:com.devon.portfolio-scan"},  # 4673d726
     "alobarquest/security-standards": {  # 23854235
         "hook:bws-scan-gate.sh",
-        "launchagent:com.devon.security-scan",
+        "launchagent:com.devon.infra-drift",
         "launchagent:com.devon.factory-events",
     },
 }

@@ -96,8 +96,8 @@ rules and emits findings with remediation. It's read-only and exits non-zero on 
   runs the scanner, then applies agent judgment to guide/fix violations.
 - **In CI:** [`.github/workflows/security-scan.yml`](.github/workflows/security-scan.yml) runs it on
   every push/PR (with full history for the history-scope check) and fails the build on BLOCK.
-- **Weekly drift check:** `~/.claude/bin/security-scan.sh` (the `com.devon.security-scan` LaunchAgent)
-  re-scans for newly-introduced findings.
+- **Nightly drift check:** `~/.claude/bin/security-scan.sh`, run by infraops-mcp-server's
+  `com.devon.infra-drift` job, re-scans for newly-introduced findings.
 
 ### 4 & 5. Audit + Awareness
 Every gated high-power action is appended to `~/.claude/audit/high-power-actions.jsonl` (reviewed
@@ -145,7 +145,7 @@ the accepted trust boundary is GitHub access control) are recorded in
 |---|---|
 | [`src/security_scan/`](src/security_scan/) | The scanner, manifest tooling, read-guard, and governance/deploy logic |
 | [`hooks/`](hooks/) | The three guard hooks deployed to `~/.claude/hooks/` |
-| [`scripts/security-scan.sh`](scripts/) | The weekly drift-check runner deployed to `~/.claude/bin/` |
+| [`scripts/security-scan.sh`](scripts/) | The drift-check runner deployed to `~/.claude/bin/` |
 | [`skill/SKILL.md`](skill/SKILL.md) | The `security-standards` Claude Code skill |
 | [`governance-map.toml`](governance-map.toml) | The ownership map: deployed artifact → source → owner |
 | [`docs/`](docs/) | Deeper documentation (see below) |

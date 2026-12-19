@@ -47,8 +47,8 @@ SETTINGS_ENV = "CLAUDE_SETTINGS_JSON"
 WIRING = (
     "hook:bws-scan-gate.sh",
     "launchagent:com.devon.factory-events",
+    "launchagent:com.devon.infra-drift",
     "launchagent:com.devon.portfolio-scan",
-    "launchagent:com.devon.security-scan",
 )
 _REPORT_NAME = re.compile(r"\d{4}-\d{2}-\d{2}\.json")
 
