@@ -7,7 +7,7 @@ from factory_events.cli import main
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    """The state directory: the adapters' watermarks and the anchor."""
+    """The state directory, which holds the anchor."""
     monkeypatch.setenv("FACTORY_EVENTS_HOME", str(tmp_path))
     yield tmp_path
 
@@ -91,31 +91,3 @@ def test_usage_error_exits_1(capsys):
 
 def test_help_exits_0(capsys):
     assert main(["--help"]) == 0
-
-
-def test_adapt_high_power_via_cli(tmp_path, monkeypatch, capsys, memory_chain):
-    src = tmp_path / "hp.jsonl"
-    record = {
-        "timestamp": "2026-07-02T23:33:35Z",
-        "tool": "mcp__infraops__vps_exec",
-        "session_id": "s",
-        "args_summary": "{}",
-        "provenance": "unknown (confirm at review: direct request vs inferred from read content)",
-    }
-    src.write_text(json.dumps(record) + "\n")
-    from factory_events.adapters import high_power
-
-    monkeypatch.setattr(high_power, "DEFAULT_SOURCE", src)
-    assert main(["adapt", "--source", "high-power"]) == 0
-    assert "1 events appended" in capsys.readouterr().out
-    assert [event["action"] for event in memory_chain.events] == ["tool.vps_exec"]
-
-
-def test_no_test_reaches_the_real_portfolio_feed(tmp_path):
-    """conftest's floor: `adapt --source all` reads the feed, so a test that names no feed path
-    still never reads ~/.portfolio/portfolio-feed.json."""
-    from factory_events.adapters import portfolio_scan
-
-    path = portfolio_scan.feed_path()
-    assert path.is_relative_to(tmp_path)
-    assert not path.exists()

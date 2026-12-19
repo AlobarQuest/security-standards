@@ -54,25 +54,8 @@ def _no_ambient_chain_settings(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-@pytest.fixture(autouse=True)
-def _no_real_portfolio_feed(tmp_path, monkeypatch):
-    """No test reads the real ~/.portfolio/portfolio-feed.json: `adapt --source all` reads the
-    feed, so every test points it at a path under tmp_path that doesn't exist."""
-    monkeypatch.setenv("FACTORY_EVENTS_PORTFOLIO_FEED", str(tmp_path / "no-portfolio-feed.json"))
-
-
-@pytest.fixture(autouse=True)
-def _no_real_mac_conformance_inputs(tmp_path, monkeypatch):
-    """No test reads the Mac's real infra-drift reports, LaunchAgents or Claude settings:
-    `adapt --source all` reads all three, so every test points them at absent paths under
-    tmp_path."""
-    monkeypatch.setenv("INFRADRIFT_REPORT_DIR", str(tmp_path / "no-infra-drift-reports"))
-    monkeypatch.setenv("LAUNCHAGENTS_DIR", str(tmp_path / "no-launchagents"))
-    monkeypatch.setenv("CLAUDE_SETTINGS_JSON", str(tmp_path / "no-claude-settings.json"))
-
-
 class MemoryChain:
-    """An in-memory stand-in for the database chain: db.append_event and db.event_ids, linked
+    """An in-memory stand-in for the database chain: db.append_event, linked
     by the same formula. `make check-integration` runs the real one."""
 
     def __init__(self) -> None:
@@ -102,19 +85,15 @@ class MemoryChain:
         self.records.append(record)
         return record
 
-    def event_ids(self, params) -> set[str]:
-        return {event["event_id"] for event in self.events}
-
 
 @pytest.fixture
 def memory_chain(monkeypatch) -> MemoryChain:
-    """The append password and disposable settings, with db's append and event_ids faked, so
-    emit and adapt run chain.py's real routing without a database."""
+    """The append password and disposable settings, with db's append faked, so
+    emit runs chain.py's real routing without a database."""
     from factory_events import chain, db
 
     fake = MemoryChain()
     monkeypatch.setattr(db, "append_event", fake.append_event)
-    monkeypatch.setattr(db, "event_ids", fake.event_ids)
     for name, value in {
         chain.APPEND_PASSWORD_VAR: "memory-chain-placeholder",
         chain.DB_HOST_VAR: "127.0.0.1",

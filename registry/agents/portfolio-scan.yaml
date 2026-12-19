@@ -1,12 +1,13 @@
 schema: agent-identity/v1
 agent_id: portfolio-scan
 version: 1
-status: active
+status: retired
 runtime: unknown
 operator: devon
 environment: any
 description: >-
-  The actor recorded on the `portfolio.scanned` event that the Mac factory-events nightly appends
+  Retired 2026-12-19 with the factory-events nightly; kept so past events still resolve.
+  The actor recorded on the `portfolio.scanned` event that the Mac factory-events nightly appended
   from the portfolio scan's feed (`~/.portfolio/portfolio-feed.json`), one event per scan
   (orchestrator ADR-0059 Amendment 11, D-56 A). A LABEL, NOT A RUNTIME — the same kind of entry
   as `lane-credential-policy`. Nothing runs under this identity and no credential authenticates

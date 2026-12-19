@@ -1,6 +1,5 @@
 # .cred-consumers.toml — WS-0.7 rotation-lane consumer inventory for the credentials
-# this repository's scripts read: the BWS machine token the factory-events nightly
-# (scripts/factory-events-nightly.sh) bootstraps with.
+# this repository owns: the BWS machine token of the retired factory-events nightly.
 #
 # Read by infraops-mcp-server's nightly security-drift run (src/security-drift/
 # cred-rotation.ts) once this file's absolute path is listed in
@@ -13,12 +12,12 @@
 # rotated_by_sds, so each falls to the manual checklist (deny-by-default). Values NEVER
 # appear here: a credential is named only by its row id, Keychain item, and keeper UUID.
 #
-# The reader list comes from a grep of the token's Keychain item name across scripts/
-# and src/.
+# The nightly was retired 2026-12-19, so no script reads this token. The row stays until the
+# Warden revokes the token and deletes both copies; then delete this file.
 
 version = 1
 
-# ── The Mac Keychain token the factory-events nightly reads (FE-5 plan follow-up 1) ──
+# ── The Mac Keychain token the factory-events nightly read (FE-5 plan follow-up 1) ──
 # Console-minted, hand-rotated. FE-5 act step 0 (D-54 A, 2026-11-15) wrote the Keychain item
 # from a BWS copy in Rotation / Keepers, which stays as the token's keeper copy; a hand rotation
 # updates both. sds-operator's temporary direct grant on the copy was removed the same day.
@@ -39,7 +38,7 @@ rotated_by_sds = false
   kind = "keychain"
   service = "Claude"
   account = "BWS_ACCESS_TOKEN_FACTORY_EVENTS_NIGHTLY"
-  note = "the keeper; scripts/factory-events-nightly.sh (deployed copy in ~/.claude/bin) reads it on each run, launchd com.devon.factory-events 03:30"
+  note = "the keeper; no reader since the nightly was retired 2026-12-19"
 
   [[credential.consumer]]
   kind = "bws-secret"
