@@ -119,15 +119,6 @@ def append_event(params: ConnectParams, event: dict) -> dict:
     return record
 
 
-def event_ids(params: ConnectParams) -> set[str]:
-    try:
-        with _connect(params) as conn:
-            return {row[0] for row in conn.execute("SELECT event_id FROM factory_events")}
-    except Exception as exc:
-        log("event_ids", "failure", error_type=type(exc).__name__)  # logged, then raised
-        raise ChainError(f"reading event ids failed ({type(exc).__name__})") from None
-
-
 def _rows_as_records(rows: Iterator[tuple], anchor: dict) -> Iterator[dict]:
     for seq, prev_hash, hash_hex, event_id, event_text in rows:
         if seq == anchor.get("seq"):

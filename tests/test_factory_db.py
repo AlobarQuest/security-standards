@@ -21,13 +21,11 @@ import pytest
 from emitter_contract import parse_event_id
 
 from factory_events import chain, db, db_setup, envelope, store
-from factory_events.adapters import change_manager, high_power
 from factory_events.cli import main
 
 pytestmark = pytest.mark.integration
 
 REPO = Path(__file__).resolve().parents[1]
-FIXTURE = Path(__file__).parent / "fixtures" / "high_power_sample.jsonl"
 ROLE_PASSWORD = secrets.token_hex(16)  # throwaway, for this run's disposable cluster only
 WALK_EVENTS = 3751  # the Mac file's size on 2026-11-13 (ADR-0055 amendment 24)
 
@@ -325,7 +323,7 @@ def test_verify_under_the_read_password(chain_db, monkeypatch, capsys):
 
 
 def test_verify_anchor_round_trip(chain_db, monkeypatch, capsys):
-    _setenv(monkeypatch, chain_db.env())  # the nightly's one password
+    _setenv(monkeypatch, chain_db.env())
     for n in range(3):
         db.append_event(chain_db.append, _event(n))
     assert main(["verify", "--record-anchor"]) == 0
@@ -341,43 +339,6 @@ def test_verify_anchor_round_trip(chain_db, monkeypatch, capsys):
     chain.write_anchor((3, "e" * 64))
     assert main(["verify", "--against-anchor"]) == 1
     assert "anchored head (seq 3) not in chain" in capsys.readouterr().err
-
-
-def test_adapt_rerun_skips_held_events(chain_db, tmp_path, monkeypatch, capsys):
-    source = tmp_path / "hp.jsonl"
-    source.write_text(FIXTURE.read_text())
-    monkeypatch.setattr(high_power, "DEFAULT_SOURCE", source)
-    _setenv(monkeypatch, chain_db.env())
-    assert main(["adapt", "--source", "high-power"]) == 0
-    assert "high-power: 3 events appended" in capsys.readouterr().out
-    # Lose the watermark: the re-run replays every line, and the deterministic ids dedupe
-    # against the database instead of failing the night on the primary key.
-    (store.state_dir() / "high-power.json").unlink()
-    assert main(["adapt", "--source", "high-power"]) == 0
-    assert "high-power: 0 events appended" in capsys.readouterr().out
-    assert main(["adapt", "--source", "high-power", "--reanchor"]) == 0
-    assert len(_rows(chain_db.read)) == 3
-    assert not store.events_path().exists()
-
-
-def test_change_manager_rerun_skips_held_events(chain_db, monkeypatch):
-    raw = {
-        "item_id": 7,
-        "at": "2026-07-01T04:00:00+00:00",
-        "actor": "sync",
-        "event_type": "proposed",
-        "item_identity": "db-backup-x",
-    }
-    pages = {0: [{**raw, "id": 1}, {**raw, "id": 2}], 2: []}
-
-    def fetch(after_id: int, limit: int) -> list[dict]:
-        return pages.get(after_id, [])
-
-    _setenv(monkeypatch, chain_db.env())
-    assert change_manager.adapt(fetch=fetch) == 2
-    (store.state_dir() / "change-manager.json").unlink()  # lose the cursor: replay from 0
-    assert change_manager.adapt(fetch=fetch) == 0
-    assert len(_rows(chain_db.read)) == 2
 
 
 # --- the history import ----------------------------------------------------------------

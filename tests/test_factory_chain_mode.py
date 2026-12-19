@@ -98,16 +98,11 @@ def test_each_missing_setting_refuses_by_name(monkeypatch, capsys, missing, empt
 @pytest.mark.parametrize("retired", chain.RETIRED_VARS)
 @pytest.mark.parametrize(
     "args",
-    [EMIT_ARGS, ["verify"], ["adapt", "--source", "high-power"]],
-    ids=["emit", "verify", "adapt"],
+    [EMIT_ARGS, ["verify"]],
+    ids=["emit", "verify"],
 )
-def test_a_set_retired_variable_refuses_every_command(tmp_path, monkeypatch, capsys, retired, args):
+def test_a_set_retired_variable_refuses_every_command(monkeypatch, capsys, retired, args):
     """No password is set, so ignoring the retired variable would drop to the file chain."""
-    from factory_events.adapters import high_power
-
-    source = tmp_path / "hp.jsonl"  # adapt reads its source first: never the real audit log
-    source.write_text("")
-    monkeypatch.setattr(high_power, "DEFAULT_SOURCE", source)
     leaked = f"postgresql://factory_events_append:{SENTINEL}@127.0.0.1:1/factory_events"
     monkeypatch.setenv(retired, leaked)
     assert main(args) == 1
@@ -140,7 +135,7 @@ def test_emit_with_no_chain_variable_refuses_and_creates_no_file(tmp_path):
 def test_settings_without_a_password_refuse(monkeypatch, capsys):
     _setenv(monkeypatch, UNREACHABLE)
     assert chain.database_mode() is False
-    for call in (chain.verify_params, chain.event_ids, lambda: chain.append_event(_event())):
+    for call in (chain.verify_params, lambda: chain.append_event(_event())):
         with pytest.raises(db.ChainError, match="^no chain password is set$"):
             call()
     assert main(EMIT_ARGS) == 1
@@ -157,23 +152,6 @@ def test_verify_with_no_chain_password_refuses(capsys, flags):
     assert main(["verify", *flags]) == 1
     assert "VERIFY FAIL: no chain password is set" in capsys.readouterr().err
     assert not chain.anchor_path().exists()
-
-
-def test_adapt_with_no_chain_password_refuses_and_keeps_no_watermark(tmp_path, monkeypatch, capsys):
-    from factory_events.adapters import change_manager, high_power
-
-    source = tmp_path / "hp.jsonl"
-    source.write_text(
-        json.dumps({"tool": "Bash", "timestamp": "2026-07-03T01:00:00Z", "args_summary": "{}"})
-        + "\n"
-    )
-    monkeypatch.setattr(high_power, "DEFAULT_SOURCE", source)
-    assert main(["adapt", "--source", "high-power"]) == 1
-    assert "ADAPT FAIL (high-power): no chain password is set" in capsys.readouterr().err
-    with pytest.raises(db.ChainError, match="no chain password is set"):
-        change_manager.adapt(fetch=lambda after_id, limit: [])
-    assert not store.events_path().exists()
-    assert not store.state_dir().exists()
 
 
 def test_verify_no_longer_takes_tolerate_torn_tail(monkeypatch, capsys):
@@ -198,21 +176,6 @@ def test_read_password_alone_refuses_emit_and_writes_no_file(monkeypatch, capsys
     assert main(EMIT_ARGS) == 1
     err = capsys.readouterr().err
     assert "emit failed: FACTORY_EVENTS_APPEND_PASSWORD is not set" in err and SENTINEL not in err
-    assert not store.events_path().exists()
-
-
-def test_read_password_alone_refuses_adapt(tmp_path, monkeypatch, capsys):
-    source = tmp_path / "hp.jsonl"
-    source.write_text(
-        json.dumps({"tool": "Bash", "timestamp": "2026-07-03T01:00:00Z", "args_summary": "{}"})
-        + "\n"
-    )
-    from factory_events.adapters import high_power
-
-    monkeypatch.setattr(high_power, "DEFAULT_SOURCE", source)
-    _setenv(monkeypatch, READ)
-    assert main(["adapt", "--source", "high-power"]) == 1
-    assert "ADAPT FAIL (high-power)" in capsys.readouterr().err
     assert not store.events_path().exists()
 
 

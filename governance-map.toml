@@ -71,28 +71,6 @@ artifact_class = "deployed"
 deploy_target = "~/.claude/.security-scan-allow.toml"
 mode = "644"
 
-[[tool]]
-name = "factory-events-nightly.sh"
-lane = "detect"
-home_repo = "security-standards"
-source = "scripts/factory-events-nightly.sh"
-artifact_class = "deployed"
-deploy_target = "~/.claude/bin/factory-events-nightly.sh"
-mode = "755"
-
-# Sourced by factory-events-nightly.sh to report each run to the orchestrator's observation
-# spine (ADR-0021). Deployed alongside it because the nightly job runs from ~/.claude/bin and
-# resolves this file relative to itself. Best-effort by construction: if it is absent the job
-# logs that the run will not be observed and carries on.
-[[tool]]
-name = "observe-run.sh"
-lane = "detect"
-home_repo = "security-standards"
-source = "scripts/observe-run.sh"
-artifact_class = "deployed"
-deploy_target = "~/.claude/bin/observe-run.sh"
-mode = "755"
-
 # Sourced by every scheduled launcher in the estate — in six repositories, not only this one — to
 # pull the working copy it is about to read. The estate's Dependabot cascade stops at the merge,
 # which leaves a machine-local consumer running code that landed days ago (ADR-0031). Deployed

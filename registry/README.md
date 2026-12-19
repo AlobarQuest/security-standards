@@ -30,9 +30,7 @@ reality — the weekly audit review and later-phase cross-checks are the defense
 
 ## Rules
 
-- `factory_events` rejects direct emits whose actor is not a registered agent_id;
-  adapters fall back to `claude-code-unattributed` / legacy mappings and preserve
-  the raw actor in evidence — attribution degrades, pipelines never break.
+- `factory_events` rejects direct emits whose actor is not a registered agent_id.
 - Any registered id validates regardless of `status` (`reserved`/`retired` are
   documentation) — historical replays stay valid forever.
 - **Per-provider chore:** every new provider repo adopting `bin/provider-agent`
@@ -41,8 +39,7 @@ reality — the weekly audit review and later-phase cross-checks are the defense
   into the high-power log by the PostToolUse hook); the 4AM change-window agent threads
   its actor in-code through the change-manager API.
 - `registered_ids()` is process-cached; long-lived consumers must call
-  `agent_registry.registry.registered_ids.cache_clear()` after a registry edit
-  (the nightly adapter is a fresh process each run and is unaffected).
+  `agent_registry.registry.registered_ids.cache_clear()` after a registry edit.
 - change-manager accepts any client-declared actor string unvalidated (M2M
   trust boundary); the registry labels, it does not authenticate — a
   misdeclared actor is caught by audit review, not by the API.

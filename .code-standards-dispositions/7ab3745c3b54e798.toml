@@ -1,0 +1,20 @@
+path = "tests/test_factory_db.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "2 test(s) removed: test_adapt_rerun_skips_held_events, test_change_manager_rerun_skips_held_events"
+evidence = [
+    "test_adapt_rerun_skips_held_events\ndef (chain_db, tmp_path, monkeypatch, capsys):\nsource = tmp_path / \"hp.jsonl\"\nsource.write_text(FIXTURE.read_text())\nmonkeypatch.setattr(high_power, \"DEFAULT_SOURCE\"…",
+    "test_change_manager_rerun_skips_held_events\ndef (chain_db, monkeypatch):\nraw = {\n\"item_id\": 7,\n\"at\": \"2026-07-01T04:00:00+00:00\",\n\"actor\": \"sync\",\n\"event_type\": \"proposed\",\n\"item_identity\": \"db-backup…",
+]
+covers = [
+    "537f36030ccaa312",
+    "6683c02e31c610d5",
+]
+reason = "Both tests ran the deleted adapters' re-runs against Postgres, and through them chain.event_ids and db.event_ids. Those two functions had no other caller, so this diff now deletes them with their in-memory fake. Nothing the two tests covered is still in the tree. The other Postgres tests (append, verify, anchor, import) are unchanged."
+recorded = "2026-12-19T21:54:45+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Re-review at 98406dc. chain.event_ids and db.event_ids, the code these two tests alone covered against Postgres, are now deleted with their fake, and nothing in src, scripts or tests refers to them. The adapters and adapt command the tests drove are gone too. The kept duplicate-id refusal, append, verify, anchor and import keep their own Postgres tests in the same file."
+recorded = "2026-12-19T21:54:58+00:00"

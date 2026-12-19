@@ -1,0 +1,62 @@
+path = "tests/test_adapter_mac_conformance.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "23 test(s) removed: test_a_report_gives_one_event_of_ids_and_statuses_and_a_rerun_appends_nothing, test_the_event_carries_no_free_text_from_the_report_or_the_settings, test_a_new_report_appends_a_new_event_at_its_own_time, test_the_newest_report_is_picked_by_name_and_siblings_are_ignored, test_generated_at_is_written_in_the_envelopes_utc_form, ..."
+evidence = [
+    "test_a_report_gives_one_event_of_ids_and_statuses_and_a_rerun_appends_nothing\ndef (memory_chain):\n_write(_report())\n_wire(agents=(\"com.devon.infra-drift\",), hooks=(\"bws-scan-gate.sh\",))\nassert mac_con…",
+    "test_the_event_carries_no_free_text_from_the_report_or_the_settings\ndef (memory_chain, capsys):\n\"\"\"Every free-text field the report and settings carry holds MARKER; none reaches the event\nor the outpu…",
+    "test_a_new_report_appends_a_new_event_at_its_own_time\ndef (memory_chain):\n_write(_report(generated_at=PREVIOUS_AT), \"2026-11-17.json\")\nmac_conformance.adapt(RUN_AT)\n_write(_report())\nmac_conformance.a…",
+    "test_the_newest_report_is_picked_by_name_and_siblings_are_ignored\ndef (memory_chain):\n_write(_report(generated_at=PREVIOUS_AT), \"2026-11-17.json\")\n_write(_report(), \"2026-11-18.json\")\n_write(\n{\"schema…",
+    "test_generated_at_is_written_in_the_envelopes_utc_form\ndef (raw, written, memory_chain):\n_write(_report(generated_at=raw))\nassert mac_conformance.adapt(RUN_AT) == 1\n(event,) = memory_chain.events\nasse…",
+    "test_a_naive_generated_at_is_system_local_as_the_matrix_reads_it\ndef (memory_chain):\nnaive = \"2026-11-18T03:00:39\"\n_write(_report(generated_at=naive))\nmac_conformance.adapt(RUN_AT)\nexpected = datetime…",
+    "test_an_unusable_instance_reads_not_ok_and_unknown\ndef (instance, memory_chain):\n_write(_report(instances={\"prod\": _instance(), \"dev\": instance}))\nassert mac_conformance.adapt(RUN_AT) == 1\n(event,) = …",
+    "test_odd_proposals_keep_strings_only\ndef (memory_chain):\nproposals = [\nMARKER,\n{\"id\": 7, \"target\": None},\n{\"id\": \"drift-3\", \"target\": {\"uuid\": {\"x\": MARKER}, \"name\": [\"x\"]}},\n]\n_write(_report(instance…",
+    "test_an_unreadable_newest_report_is_recorded_not_skipped\ndef (\nmake, capsys, memory_chain, other_sources\n):\n_write(_report(generated_at=PREVIOUS_AT), \"2026-11-17.json\")\nassert mac_conformance.adapt(RU…",
+    "test_an_unreadable_record_is_newer_than_the_previous_days_event\ndef (memory_chain):\n\"\"\"Decision item 3: the reader takes the newest event by timestamp, so the unreadable record\nmust sort after the pre…",
+    "test_the_run_time_defaults_to_now\ndef (memory_chain):\n_unreadable_file(\"not json\")\nbefore = datetime.now(UTC).replace(microsecond=0)\nmac_conformance.adapt()\nstamp = datetime.strptime(memory_chain.even…",
+    "test_no_report_appends_nothing_and_leaves_the_exit_alone\ndef (\nmake, capsys, memory_chain, other_sources\n):\nif make != \"no directory\":\n_reports()\nif make == \"only siblings\":\n_write(_report(), \"2026-11…",
+    "test_a_directory_whose_entries_cannot_be_examined_appends_nothing\ndef (\ncapsys, memory_chain, other_sources\n):\n\"\"\"Mode 0o600: the names list, but no entry can be stat-ed, so is_file() is False for eac…",
+    "test_an_unlistable_report_directory_appends_nothing\ndef (capsys, memory_chain, other_sources):\ndirectory = _reports()\ndirectory.chmod(0)\ntry:\nassert main([\"adapt\", \"--source\", \"all\"]) == 0\nfinally:\ndi…",
+    "test_unreadable_or_odd_settings_read_absent_without_failing\ndef (settings, memory_chain, capsys):\n_write(_report())\npath = Path(os.environ[mac_conformance.SETTINGS_ENV])\nif isinstance(settings, bytes)…",
+    "test_a_hook_is_present_by_any_token_basename\ndef (memory_chain):\n_write(_report())\nsettings = {\n\"hooks\": {\n\"PreToolUse\": [\n{\n\"matcher\": \"x\",\n\"hooks\": [\n{\n\"type\": \"command\",\n\"command\": \"/bin/bash /User…",
+    "test_a_launchagent_is_present_only_as_a_plist_file\ndef (memory_chain):\n_write(_report())\n_wire(agents=(\"com.devon.portfolio-scan\", \"com.devon.change-window\", \"com.devon.vps-backup\"))\n(Path(os.environ[…",
+    "test_the_wiring_set_holds_every_declared_entry_and_nothing_else\ndef ():\ndeclared = set().union(*MEMBER_DECLARATIONS.values())\nassert len(declared) == 4\nassert set(mac_conformance.WIRING) == declared\na…",
+    "test_this_repositorys_own_declarations_are_in_the_set\ndef ():\n\"\"\"The one member whose declarations this repository holds: a live check of the lower bound,\nand of the recorded row above.\"\"\"\ntext = (REP…",
+    "test_the_defaults_are_project_standards_paths\ndef (tmp_path, monkeypatch):\nfor name in (\nmac_conformance.REPORT_DIR_ENV,\nmac_conformance.LAUNCHAGENTS_ENV,\nmac_conformance.SETTINGS_ENV,\n):\nmonkeypatch.…",
+    "test_a_chain_error_fails_the_adapt_and_the_others_still_run\ndef (\ncapsys, memory_chain, other_sources, monkeypatch\n):\ndef refuse(params, event):\nraise db.ChainError(\"append failed (OperationalError)\")…",
+    "test_an_envelope_error_is_a_failure_not_a_skip\ndef (\ncapsys, memory_chain, other_sources, monkeypatch\n):\nmonkeypatch.setattr(mac_conformance, \"ACTOR\", \"an-id-nobody-registered\")\n_write(_report())\nasse…",
+    "test_the_step_runs_before_portfolio_scan_in_all\ndef (capsys, memory_chain, other_sources):\n_write(_report())\nassert main([\"adapt\", \"--source\", \"all\"]) == 0\nassert capsys.readouterr().out.splitlines() …",
+]
+covers = [
+    "dff21e34763c39a1",
+    "71200c06b8556aaf",
+    "f3019663cfee48a4",
+    "bef888015882ea30",
+    "8ae85cb3ca849966",
+    "6d27f32ac46eed1d",
+    "6d2e515555d9268c",
+    "3adbeb70eab3c6e3",
+    "f5f138ed5138286f",
+    "be0bdda556c6d004",
+    "b4507cd03bb90038",
+    "6409e646f4a36984",
+    "cc0a1bfea66ab156",
+    "bb764d40235e0b33",
+    "6ac32e0ae1f8dd34",
+    "3e06f2c0705f7547",
+    "89cce510bb4fc76f",
+    "8bd8eb542206268c",
+    "16795d0e6c5bdfbb",
+    "f4fb2ba3b271539f",
+    "4b83be99f1a2911e",
+    "d393e2fad10d33b1",
+    "f69e63089a7373f8",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Each file tests one adapter module, and all four modules plus the adapt command are deleted; no src, scripts or tests code still imports them. The shared envelope rules they touched (actor registration, schema, source systems) stay covered in test_factory_envelope.py. The kept event_ids functions lose their callers; that is raised on the test_factory_db.py key."
+recorded = "2026-12-19T21:54:12+00:00"

@@ -1,0 +1,44 @@
+path = "tests/test_adapter_portfolio_scan.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "14 test(s) removed: test_a_valid_feed_gives_exactly_one_event_and_a_rerun_appends_nothing, test_the_event_id_depends_only_on_scanned_at, test_an_unreadable_member_record_gives_unknown_and_one_typed_item, test_an_unknown_status_value_is_copied_not_refused, test_a_repository_name_the_producer_can_write_is_accepted, ..."
+evidence = [
+    "test_a_valid_feed_gives_exactly_one_event_and_a_rerun_appends_nothing\ndef (memory_chain):\n_write(_feed())\nassert portfolio_scan.adapt() == 1\n(event,) = memory_chain.events\nassert event == {\n\"schema\": …",
+    "test_the_event_id_depends_only_on_scanned_at\ndef (memory_chain):\nlater = \"2026-11-18T08:00:31Z\"\n_write(_feed())\nportfolio_scan.adapt()\n_write(_feed(scanned_at=later))\nportfolio_scan.adapt()\n# The same…",
+    "test_an_unreadable_member_record_gives_unknown_and_one_typed_item\ndef (reason, memory_chain):\n_write(_feed(member_record_unreadable=reason, repositories=[]))\nassert portfolio_scan.adapt() == 1\n(event,…",
+    "test_an_unknown_status_value_is_copied_not_refused\ndef (memory_chain):\nrows = [{\"repository\": \"example-owner/repo-a\", \"checks\": {\"runner.caller\": \"not-applicable\"}}]\n_write(_feed(repositories=rows))\na…",
+    "test_a_repository_name_the_producer_can_write_is_accepted\ndef (memory_chain):\nrows = [{\"repository\": \"example_owner.x/repo.name_2\", \"checks\": {}}]\n_write(_feed(repositories=rows))\nassert portfolio_sca…",
+    "test_rows_are_copied_in_the_feeds_order\ndef (memory_chain):\nrows = list(reversed(_rows()))\n_write(_feed(repositories=rows))\nportfolio_scan.adapt()\nassert [item[\"repository\"] for item in memory_chain.e…",
+    "test_the_override_names_the_feed\ndef (tmp_path, monkeypatch):\nmonkeypatch.setenv(portfolio_scan.FEED_ENV, str(tmp_path / \"elsewhere.json\"))\nassert portfolio_scan.feed_path() == tmp_path / \"elsewhere.j…",
+    "test_the_default_feed_is_the_portfolio_homes\ndef (tmp_path, monkeypatch):\nmonkeypatch.delenv(portfolio_scan.FEED_ENV)\nmonkeypatch.setenv(\"HOME\", str(tmp_path))\nassert portfolio_scan.feed_path() == tmp…",
+    "test_a_bad_feed_appends_nothing_and_leaves_the_exit_alone\ndef (\nfeed, capsys, memory_chain, other_sources\n):\n_write(feed)\nassert main([\"adapt\", \"--source\", \"all\"]) == 0\nout, err = capsys.readouterr()\n…",
+    "test_a_feed_that_cannot_be_read_appends_nothing\ndef (make, capsys, memory_chain, other_sources):\npath = _feed_file()\nif make == \"a directory\":\npath.mkdir()\nelif make == \"not utf-8\":\npath.write_bytes(b…",
+    "test_a_chain_error_fails_the_adapt\ndef (capsys, memory_chain, other_sources, monkeypatch):\ndef refuse(params, event):\nraise db.ChainError(\"append failed (OperationalError)\")\nmonkeypatch.setattr(db, \"a…",
+    "test_an_envelope_error_is_a_failure_not_a_bad_feed\ndef (\ncapsys, memory_chain, other_sources, monkeypatch\n):\nmonkeypatch.setattr(portfolio_scan, \"ACTOR\", \"an-id-nobody-registered\")\n_write(_feed())\nass…",
+    "test_portfolio_scan_runs_last_in_all\ndef (capsys, memory_chain, other_sources):\n_write(_feed())\nassert main([\"adapt\", \"--source\", \"all\"]) == 0\nassert capsys.readouterr().out.splitlines() == [\n\"high-po…",
+    "test_portfolio_scan_alone_via_cli\ndef (capsys, memory_chain):\n_write(_feed())\nassert main([\"adapt\", \"--source\", \"portfolio-scan\"]) == 0\nassert capsys.readouterr().out == \"portfolio-scan: 1 events appe…",
+]
+covers = [
+    "dbd689c1f42f31c4",
+    "0736ddbec7180625",
+    "7211c25b04701e1a",
+    "2b665927ec46f0cb",
+    "38565c9b693c0ac6",
+    "847e38631a1751ce",
+    "ba87451e7e9d29e1",
+    "53258971cef2aecb",
+    "4545f234c052843d",
+    "589b07d77540c265",
+    "e3bad2630b1ec4b5",
+    "fbae01348ec9f89c",
+    "da71f98b30ac2841",
+    "6a7c5f5a9f2187d2",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Each file tests one adapter module, and all four modules plus the adapt command are deleted; no src, scripts or tests code still imports them. The shared envelope rules they touched (actor registration, schema, source systems) stay covered in test_factory_envelope.py. The kept event_ids functions lose their callers; that is raised on the test_factory_db.py key."
+recorded = "2026-12-19T21:54:12+00:00"

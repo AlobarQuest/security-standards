@@ -4,10 +4,10 @@ Line format: {"seq": N, "prev_hash": h, "hash": h, "event": {...}}
 hash = sha256(canonical_json({"seq", "prev_hash", "event"})). The database
 chain (db.py) links its rows by the same formula, and walk_records verifies both.
 
-Since FE-5 the database is the chain of record: emit and adapt never reach
+Since FE-5 the database is the chain of record: emit never reaches
 append_event here (chain.py refuses without a password). import-file reads a
 file through iter_records and walk_records. factory_home() still locates the
-state directory: the adapters' watermarks and the database chain's anchor.
+state directory, which holds the database chain's anchor.
 """
 
 import fcntl

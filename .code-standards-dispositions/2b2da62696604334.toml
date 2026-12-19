@@ -1,0 +1,20 @@
+path = "tests/test_factory_cli.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "2 test(s) removed: test_adapt_high_power_via_cli, test_no_test_reaches_the_real_portfolio_feed"
+evidence = [
+    "test_adapt_high_power_via_cli\ndef (tmp_path, monkeypatch, capsys, memory_chain):\nsrc = tmp_path / \"hp.jsonl\"\nrecord = {\n\"timestamp\": \"2026-07-02T23:33:35Z\",\n\"tool\": \"mcp__infraops__vps_exec\",\n\"session…",
+    "test_no_test_reaches_the_real_portfolio_feed\ndef (tmp_path):\n\"\"\"conftest's floor: `adapt --source all` reads the feed, so a test that names no feed path\nstill never reads ~/.portfolio/portfolio-feed.j…",
+]
+covers = [
+    "4939a5834a3f31a8",
+    "0daa8f53f80229ea",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "One test runs the deleted adapt command; the other checks a conftest floor for the deleted portfolio feed reader, and that fixture is gone too. The emit, usage and help tests of the CLI remain."
+recorded = "2026-12-19T21:54:12+00:00"

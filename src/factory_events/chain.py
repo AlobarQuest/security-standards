@@ -1,6 +1,6 @@
 """The database chain's connections, built from a role's password and three settings.
 
-The database is the only chain emit, adapt and verify use. With neither password set, each of
+The database is the only chain emit and verify use. With neither password set, each of
 them refuses; a command missing a setting it needs fails closed too. None of them falls back to
 the file (orchestrator ADR-0055 amendment 24 items 7, 8 and 10; FE-5 removed the file path).
 
@@ -75,8 +75,8 @@ def connection_params(role: str) -> db.ConnectParams:
 
 
 def verify_params() -> db.ConnectParams:
-    """The connection a verify reads under: the read role's, else the append role's (the
-    nightly holds only the append password, and its role can SELECT)."""
+    """The connection a verify reads under: the read role's, else the append role's,
+    which can SELECT too."""
     _require_password()
     return connection_params(READ_ROLE if _env(READ_PASSWORD_VAR) else APPEND_ROLE)
 
@@ -84,11 +84,6 @@ def verify_params() -> db.ConnectParams:
 def append_event(event: dict) -> dict:
     _require_password()
     return db.append_event(connection_params(APPEND_ROLE), event)
-
-
-def event_ids() -> set[str]:
-    _require_password()
-    return db.event_ids(connection_params(APPEND_ROLE))
 
 
 # The anchor of the database chain's head, kept outside that database: on the verifying
