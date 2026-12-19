@@ -191,7 +191,7 @@ owns = [
 # Consumers pin a full SHA in their own .github/workflows/factory-runner-pilot.yml; the
 # caller's `uses:` SHA IS the installed CLI revision (WS-P2.23). So a merge here reaches
 # nobody until a consumer deliberately advances its pin -- see the tool-home landing rule.
-consumers = ["intent-packages", "orchestrator", "change-manager", "brain", "security-standards", "infraops-mcp-server"]
+consumers = ["intent-packages", "orchestrator", "brain"]
 
 [[repo]]
 name = "infraops-mcp-server"
