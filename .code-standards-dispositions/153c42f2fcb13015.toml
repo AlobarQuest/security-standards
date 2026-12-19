@@ -1,0 +1,18 @@
+path = ".github/workflows/secret-fingerprint.yml"
+pattern = "RH-15"
+kind = "gate-file-deleted"
+detail = "gate file deleted: the file was deleted"
+evidence = [
+    "the file was deleted",
+]
+covers = [
+    "4470648c1e1c2339",
+]
+reason = "This hourly workflow prints fingerprints of two Actions secrets. Its only reader is version 1's rotation executor, stopped since 2026-11-30 and retired with orchestrator (sds-work #23). It never ran on a push or pull request, so no gate on this repository gets weaker."
+recorded = "2026-12-19T22:50:58+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "On origin/main this workflow has only a schedule trigger and echoes a hash prefix and length of two Actions secrets; it asserts nothing, so it is no quality gate. The one code reader I found is orchestrator src/rotation_worker/github_actions.py (REPORT_WORKFLOW), the rotation executor, which sds-hq ADR-0003 records as stopped on 2026-11-30. quality.yml and the other workflows here are untouched."
+recorded = "2026-12-19T23:04:08+00:00"

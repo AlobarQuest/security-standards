@@ -1,0 +1,18 @@
+path = ".github/workflows/factory-runner-pilot.yml"
+pattern = "RH-15"
+kind = "gate-file-deleted"
+detail = "gate file deleted: the file was deleted"
+evidence = [
+    "the file was deleted",
+]
+covers = [
+    "4470648c1e1c2339",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This workflow is manual-only and runs a factory work unit that only orchestrator can issue. It checks nothing on a push or pull request, so no gate on this repository gets weaker."
+recorded = "2026-12-19T22:50:58+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "On origin/main this workflow has only a workflow_dispatch trigger and calls the factory-runner reusable workflow with an orchestrator work-unit id, so it checks no push or pull request. Its dispatcher is orchestrator (dispatch_workflow_id in config.py); project-standards onboard_checks reads its presence, and with factory-target.toml deleted in the same diff treats the repository as not a target. The remaining workflows here are untouched."
+recorded = "2026-12-19T23:04:08+00:00"
