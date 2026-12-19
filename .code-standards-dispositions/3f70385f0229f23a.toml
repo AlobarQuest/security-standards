@@ -1,0 +1,18 @@
+path = "tests/test_agent_registry.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "1 test(s) removed: test_the_change_manager_event_actors_resolve_to_themselves"
+evidence = [
+    "test_the_change_manager_event_actors_resolve_to_themselves\ndef () -> None:\n\"\"\"ADR-0019 increment 5a. Without these entries the chain attributes them to nobody.\n`change.approved` is the only event chan…",
+]
+covers = [
+    "8807b58d267d69d7",
+]
+reason = "The removed test called _map_actor in the deleted change-manager adapter. The same hunk adds test_the_change_manager_event_actors_are_registered, which keeps the registration check for deploy-policy and change-proposer with an unregistered id as the control."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The old test called _map_actor in the deleted change-manager adapter. Its replacement keeps the surviving property, that deploy-policy and change-proposer are registered, with an unregistered id as control; make_event's refusal of unregistered actors is tested in test_factory_envelope.py."
+recorded = "2026-12-19T21:54:12+00:00"

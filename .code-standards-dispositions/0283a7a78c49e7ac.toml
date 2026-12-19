@@ -1,0 +1,42 @@
+path = "tests/test_adapter_change_manager.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "13 test(s) removed: test_adapt_maps_fields_and_paginates, test_every_emitted_event_type_is_classified_and_nothing_else_is, test_every_classification_is_in_the_envelope_vocabulary, test_the_result_an_event_type_reaches_the_chain_with, test_a_type_the_map_does_not_know_is_recorded_as_unknown_rather_than_halting, ..."
+evidence = [
+    "test_adapt_maps_fields_and_paginates\ndef (memory_chain):\npages = {0: [_raw(1), _raw(2, \"approved\", \"devon@example.com\")], 2: []}\ncount = change_manager.adapt(fetch=_fake_fetch(pages))\nassert count == …",
+    "test_every_emitted_event_type_is_classified_and_nothing_else_is\ndef ():\n\"\"\"A type change-manager emits that the map does not know reaches the chain as `unknown`\nwith nothing saying so. That is how 19 …",
+    "test_every_classification_is_in_the_envelope_vocabulary\ndef ():\nassert set(change_manager._RESULT_MAP.values()) <= {\"success\", \"failure\", \"unknown\"}",
+    "test_the_result_an_event_type_reaches_the_chain_with\ndef (memory_chain, event_type, expected):\npages = {0: [_raw(1, event_type, \"executor\")], 1: []}\nchange_manager.adapt(fetch=_fake_fetch(pages))\n[rec…",
+    "test_a_type_the_map_does_not_know_is_recorded_as_unknown_rather_than_halting\ndef (memory_chain):\npages = {0: [_raw(1, \"not_a_real_type\", \"executor\")], 1: []}\nassert change_manager.adapt(fetch=_fake_fe…",
+    "test_actor_and_result_mapping_table\ndef (memory_chain):\npages = {\n0: [\n_raw(1, \"attempt_done\", \"executor\"),\n_raw(2, \"attempt_failed\", \"executor\"),\n_raw(3, \"pr_linked\", \"api\"),\n_raw(4, \"handoff_watchdo…",
+    "test_watermark_resumes_from_last_id\ndef ():\npages = {0: [_raw(1)], 1: []}\nassert change_manager.adapt(fetch=_fake_fetch(pages)) == 1\npages2 = {1: [_raw(2)], 2: []}\nassert change_manager.adapt(fetch=_f…",
+    "test_missing_config_fails_loudly\ndef (monkeypatch):\nmonkeypatch.delenv(\"CM_BASE_URL\", raising=False)\nmonkeypatch.delenv(\"CM_M2M_TOKEN\", raising=False)\nwith pytest.raises(change_manager.ConfigError):\nc…",
+    "test_normalize_ts_converts_non_utc_offsets\ndef (memory_chain):\npages = {0: [dict(_raw(1), at=\"2026-07-01T04:00:00+05:00\")], 1: []}\nchange_manager.adapt(fetch=_fake_fetch(pages))\nev = memory_chain.even…",
+    "test_non_advancing_page_raises\ndef ():\ndef bad_fetch(after_id: int, limit: int) -> list[dict]:\nreturn [_raw(0)]  # id never exceeds cursor\nwith pytest.raises(RuntimeError, match=\"did not advance\"):\nch…",
+    "test_registered_actor_passes_through\ndef ():\nassert _map_actor(\"security-executor\") == \"security-executor\"\nassert _map_actor(\"change-window-agent\") == \"change-window-agent\"",
+    "test_legacy_executor_still_maps_to_window_agent\ndef ():\nassert _map_actor(\"executor\") == \"change-window-agent\"",
+    "test_unregistered_unmapped_actor_is_unknown\ndef ():\nassert _map_actor(\"api\") == \"unknown\"",
+]
+covers = [
+    "8a8d4120247e0dcf",
+    "d435238ed52f0444",
+    "8eb9918722587941",
+    "06792e2340ae60ce",
+    "83d3f231b87eeba8",
+    "ccdc415a4eac7892",
+    "2a3c32b86997cc49",
+    "2883a3ef8eaaa32f",
+    "4884331c8e6dbe2a",
+    "f82ea267c8e905db",
+    "9419910bec73e7da",
+    "715b0241b70c7afa",
+    "120642389c542a05",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Each file tests one adapter module, and all four modules plus the adapt command are deleted; no src, scripts or tests code still imports them. The shared envelope rules they touched (actor registration, schema, source systems) stay covered in test_factory_envelope.py. The kept event_ids functions lose their callers; that is raised on the test_factory_db.py key."
+recorded = "2026-12-19T21:54:12+00:00"

@@ -1,0 +1,20 @@
+path = "tests/test_factory_chain_mode.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "2 test(s) removed: test_adapt_with_no_chain_password_refuses_and_keeps_no_watermark, test_read_password_alone_refuses_adapt"
+evidence = [
+    "test_adapt_with_no_chain_password_refuses_and_keeps_no_watermark\ndef (tmp_path, monkeypatch, capsys):\nfrom factory_events.adapters import change_manager, high_power\nsource = tmp_path / \"hp.jsonl\"\nsour…",
+    "test_read_password_alone_refuses_adapt\ndef (tmp_path, monkeypatch, capsys):\nsource = tmp_path / \"hp.jsonl\"\nsource.write_text(\njson.dumps({\"tool\": \"Bash\", \"timestamp\": \"2026-07-03T01:00:00Z\", \"args_sum…",
+]
+covers = [
+    "63181f637752855f",
+    "620da473f89a22a8",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Both tests assert the deleted adapt command's refusals. The kept behavior underneath stays covered in this file: no password refuses append_event, event_ids and verify_params (test_settings_without_a_password_refuse), and a read password alone refuses emit by variable name."
+recorded = "2026-12-19T21:54:12+00:00"

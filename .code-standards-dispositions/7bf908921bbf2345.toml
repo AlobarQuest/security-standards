@@ -1,0 +1,40 @@
+path = "tests/test_adapter_high_power.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "12 test(s) removed: test_adapt_maps_fields, test_adapt_is_incremental_and_idempotent, test_rewritten_source_raises_without_reanchor, test_reanchor_reingests_with_dedupe, test_truncated_source_raises, ..."
+evidence = [
+    "test_adapt_maps_fields\ndef (source, memory_chain):\ncount = high_power.adapt(source=source)\nassert count == 3\nrecords = memory_chain.records\nev = records[0][\"event\"]\nassert ev[\"action\"] == \"tool.vps_ex…",
+    "test_adapt_is_incremental_and_idempotent\ndef (source, memory_chain):\nassert high_power.adapt(source=source) == 3\nassert high_power.adapt(source=source) == 0  # nothing new\nwith source.open(\"a\") as fh:…",
+    "test_rewritten_source_raises_without_reanchor\ndef (source):\nhigh_power.adapt(source=source)\nlines = source.read_text().splitlines()\nlines[0] = lines[0].replace(\"docker ps\", \"docker kill\")\nsource.write…",
+    "test_reanchor_reingests_with_dedupe\ndef (source, memory_chain):\nhigh_power.adapt(source=source)\nlines = source.read_text().splitlines()\nlines[0] = lines[0].replace(\"docker ps\", \"docker kill\")\nsource.w…",
+    "test_truncated_source_raises\ndef (source):\nhigh_power.adapt(source=source)\nsource.write_text(\"\")\nwith pytest.raises(high_power.WatermarkError):\nhigh_power.adapt(source=source)",
+    "test_malformed_source_line_raises_source_error_and_keeps_watermark\ndef (source, memory_chain):\nhigh_power.adapt(source=source)\nwith source.open(\"a\") as fh:\nfh.write(\"{not json\\n\")\nwith pytest.raises(h…",
+    "test_cli_reports_source_error\ndef (tmp_path, monkeypatch, capsys):\nsrc = tmp_path / \"hp.jsonl\"\nsrc.write_text(\"{not json\\n\")\nmonkeypatch.setattr(high_power, \"DEFAULT_SOURCE\", src)\nfrom factory_events.…",
+    "test_governance_bypass_record_maps\ndef (source, memory_chain):\nwith source.open(\"a\") as fh:\nfh.write(\njson.dumps(\n{\n\"action\": \"code-standards-bypass\",\n\"repo\": \"/Users/devon/Projects/x\",\n\"note\": \"CODE_…",
+    "test_record_with_neither_tool_nor_action_raises\ndef (source):\nhigh_power.adapt(source=source)\nwith source.open(\"a\") as fh:\nfh.write('{\"timestamp\":\"2026-06-28T12:03:10Z\",\"mystery\":\"x\"}\\n')\nwith pytest.…",
+    "test_stamped_registered_actor_is_used\ndef (tmp_path, memory_chain):\nline = json.dumps(\n{\n\"timestamp\": \"2026-07-03T04:00:00Z\",\n\"tool\": \"vps_exec\",\n\"session_id\": \"s1\",\n\"args_summary\": \"{}\",\n\"actor\": \"vp…",
+    "test_stamped_unregistered_actor_falls_back\ndef (tmp_path, memory_chain):\nline = json.dumps(\n{\n\"timestamp\": \"2026-07-03T04:00:00Z\",\n\"tool\": \"vps_exec\",\n\"session_id\": \"s1\",\n\"args_summary\": \"{}\",\n\"actor\"…",
+    "test_unstamped_record_falls_back\ndef (tmp_path, memory_chain):\nline = json.dumps(\n{\n\"timestamp\": \"2026-07-03T04:00:00Z\",\n\"tool\": \"vps_exec\",\n\"session_id\": \"s1\",\n\"args_summary\": \"{}\",\n\"provenance\": \"un…",
+]
+covers = [
+    "513cd15267880b3e",
+    "09bae959d5d5273b",
+    "7ff56d2661f608af",
+    "584a51442d23402b",
+    "fe362e758ffd5995",
+    "902f24e82e974a98",
+    "cb92eb6c17656ab0",
+    "f4efa8444fca0d4f",
+    "ceeaf03a1e031e02",
+    "717a273be61fad75",
+    "9013e137bbca8760",
+    "2fb9e32c4e81932f",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Each file tests one adapter module, and all four modules plus the adapt command are deleted; no src, scripts or tests code still imports them. The shared envelope rules they touched (actor registration, schema, source systems) stay covered in test_factory_envelope.py. The kept event_ids functions lose their callers; that is raised on the test_factory_db.py key."
+recorded = "2026-12-19T21:54:12+00:00"

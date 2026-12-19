@@ -1,0 +1,46 @@
+path = "tests/test_factory_nightly.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "15 test(s) removed: test_file_absent_fails_by_name_and_runs_nothing, test_file_present_verifies_adapts_and_records_the_anchor_without_ship, test_the_mac_conformance_step_leaves_the_exit_and_ping_alone, test_file_present_fetches_the_password_through_the_nightly_item_only, test_file_present_passes_the_chain_variables_to_the_python_children_only, ..."
+evidence = [
+    "test_file_absent_fails_by_name_and_runs_nothing\ndef (nightly: Nightly) -> None:\nresult = nightly.run()\nassert_failed(nightly, result)\nassert nightly.commands() == []\nassert nightly.calls(\"security\") =…",
+    "test_file_present_verifies_adapts_and_records_the_anchor_without_ship\ndef (\nnightly: Nightly,\n) -> None:\nnightly.switch.write_text(SWITCH)\nresult = nightly.run()\nassert result.returncode == 0, result.…",
+    "test_the_mac_conformance_step_leaves_the_exit_and_ping_alone\ndef (\nnightly: Nightly, mac_line: str, appended: str\n) -> None:\n\"\"\"ADR-0059 Amendment 13 decision item 5: with the step's input missing or …",
+    "test_file_present_fetches_the_password_through_the_nightly_item_only\ndef (\nnightly: Nightly,\n) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.run()\nsecurity = nightly.calls(\"security\")\nassert len(…",
+    "test_file_present_passes_the_chain_variables_to_the_python_children_only\ndef (\nnightly: Nightly,\n) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.run()\nexpected = {\n\"FACTORY_EVENTS_APPEND_PASSWORD…",
+    "test_file_present_keeps_the_password_and_token_out_of_argv_and_the_log\ndef (\nnightly: Nightly,\n) -> None:\nnightly.switch.write_text(SWITCH)\nresult = nightly.run()\nassert all(c[\"chain\"] for c in nightl…",
+    "test_file_present_and_item_missing_fails\ndef (nightly: Nightly) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.control[\"no_item\"] = True\nresult = nightly.run()\nassert_failed(nightly, result)\nasser…",
+    "test_file_present_and_password_empty_fails\ndef (nightly: Nightly) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.control[\"empty_password\"] = True\nresult = nightly.run()\nassert_failed(nightly, resu…",
+    "test_first_verify_failure_stops_before_adapt\ndef (nightly: Nightly) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.control[\"fail_verify_call\"] = 1\nresult = nightly.run()\nassert_failed(nightly, res…",
+    "test_a_malformed_switch_file_fails\ndef (nightly: Nightly, content: str) -> None:\nnightly.switch.write_text(content)\nresult = nightly.run()\nassert_failed(nightly, result)\nassert nightly.calls(\"security…",
+    "test_a_directory_at_the_switch_path_fails\ndef (nightly: Nightly) -> None:\nnightly.switch.mkdir()\nresult = nightly.run()\nassert_failed(nightly, result)\nassert nightly.commands() == []",
+    "test_a_symlink_at_the_switch_path_fails\ndef (nightly: Nightly, tmp_path: Path) -> None:\ntarget = tmp_path / \"elsewhere.env\"\ntarget.write_text(SWITCH)\nos.symlink(target, nightly.switch)\nresult = nightl…",
+    "test_an_unreadable_switch_file_fails\ndef (nightly: Nightly) -> None:\nnightly.switch.write_text(SWITCH)\nnightly.switch.chmod(0)\nresult = nightly.run()\nassert_failed(nightly, result)\nassert \"chain-db.en…",
+    "test_a_malformed_line_never_reaches_the_log\ndef (nightly: Nightly) -> None:\nnightly.switch.write_text(SWITCH + \"pasted-secret-value\\n\")\nresult = nightly.run()\nassert_failed(nightly, result)\nassert \"pa…",
+    "test_names_the_env_file_exports_never_carry_the_password\ndef (nightly: Nightly) -> None:\nenv_file = nightly.home / \".factory/env\"\nenv_file.write_text(\nenv_file.read_text() + \"\".join(f\"{name}=placehold…",
+]
+covers = [
+    "ad242ede1987a89d",
+    "434396cc2a1aa944",
+    "6ac025630025dcbc",
+    "547a61b65ee597c1",
+    "fb3485bacfef74cc",
+    "407b596d20f87593",
+    "8214a506338dcb3d",
+    "aeaa361fab124754",
+    "e2a12155b4d04844",
+    "470d25e31c67cbdb",
+    "329ddbb0c49f032e",
+    "a278bdcace7f5aea",
+    "0df90b7b0ae91047",
+    "d64a251cdfb28cb5",
+    "0f2409d1a9dad57e",
+]
+reason = "The Warden retired the factory-events nightly on 2026-12-19. This diff deletes its script, its LaunchAgent template and installer, its four adapters, and the adapt command, so the removed tests have no subject. Tests of the kept chain library (emit, verify, import-file, the store) are unchanged."
+recorded = "2026-12-19T21:53:02+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 15 tests run scripts/factory-events-nightly.sh, which is deleted with its plist, installer, observe-run.sh and governance-map rows. The switch-file parsing and ping behavior lived only in that script. The anchor and verify commands it called keep their own tests."
+recorded = "2026-12-19T21:54:12+00:00"
