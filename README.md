@@ -82,6 +82,8 @@ Deployed to `~/.claude/hooks/` from this repo's [`hooks/`](hooks/):
   **denies** it if a token is present, so the token never enters the transcript. Fail-open by design:
   any uncertainty (missing/unreadable/oversized/binary file) results in `allow`. Design:
   [read-guard spec](docs/superpowers/specs/2026-06-17-bws-read-guard-pretooluse-design.md).
+- **`keychain-item-guard.sh`** (PreToolUse on Bash) — **denies** a `security` command that names a
+  Keychain item holding a tool's own BWS token (its `ITEMS` list). It prevents accidents, not attacks.
 
 ### 2. Backstop — catch what slipped through at session end
 - **`bws-scan-gate.sh`** (Stop hook) — runs the scanner when a session ends and **blocks finishing**

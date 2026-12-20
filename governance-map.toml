@@ -50,6 +50,15 @@ deploy_target = "~/.claude/hooks/bws-read-guard.sh"
 mode = "755"
 
 [[tool]]
+name = "keychain-item-guard.sh"
+lane = "detect"
+home_repo = "security-standards"
+source = "hooks/keychain-item-guard.sh"
+artifact_class = "deployed"
+deploy_target = "~/.claude/hooks/keychain-item-guard.sh"
+mode = "755"
+
+[[tool]]
 name = "bws-scan-gate.sh"
 lane = "detect"
 home_repo = "security-standards"
@@ -168,7 +177,7 @@ name = "security-standards"
 path = "~/Projects/security-standards"
 class = "tool-home"
 lane = "detect"
-owns = ["security_scan (python package)", "security-scan.sh", "skills-security-scan.sh", "bws-write-guard.sh", "bws-read-guard.sh", "bws-scan-gate.sh"]
+owns = ["security_scan (python package)", "security-scan.sh", "skills-security-scan.sh", "bws-write-guard.sh", "bws-read-guard.sh", "keychain-item-guard.sh", "bws-scan-gate.sh"]
 consumers = ["security-standards", "infraops-mcp-server", "change-manager"]
 
 [[repo]]
