@@ -83,13 +83,15 @@ deploy, give the CI/registry token write scope (for GHCR, grant the package's Ac
 
 ## What is enforced on you regardless of whether you read this
 
-Three hooks fire at the tool layer — they block you even if you never opened this doc:
+Four hooks fire at the tool layer — they block you even if you never opened this doc:
 
 - **`bws-write-guard.sh`** (PreToolUse) — **denies** any Write/Edit whose content carries a live
   BWS token (the `0.<uuid>.<secret>` shape, or an inline bootstrap-token assignment). When you
   *document* the token, describe its shape — don't paste a literal, or this guard blocks the edit.
 - **`bws-read-guard.sh`** (PreToolUse on `Read`) — **denies** reading a file that contains a token,
   so it never enters the transcript.
+- **`keychain-item-guard.sh`** (PreToolUse on `Bash`) — **denies** a `security` command that names a
+  Keychain item holding a tool's own BWS token, such as `key-replace`.
 - **`bws-scan-gate.sh`** (Stop) — **blocks the session from finishing** while the repo has any
   BLOCK-level scanner finding.
 

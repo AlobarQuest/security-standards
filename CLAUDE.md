@@ -12,7 +12,7 @@ This repo is the **source of truth for deployed control-plane artifacts**, insta
 - `~/.claude/bin/security-scan.sh` — the drift-check runner. infraops-mcp-server's nightly
   `com.devon.infra-drift` job runs it.
 - The BWS enforcement hooks in `~/.claude/hooks/` (`bws-write-guard.sh`,
-  `bws-scan-gate.sh`, `bws-read-guard.sh`).
+  `bws-scan-gate.sh`, `bws-read-guard.sh`, `keychain-item-guard.sh`).
 
 Because the deploy reads **this working tree**, a stale `main` is dangerous: running
 `make install` would push **stale enforcement code** onto the control plane, and
