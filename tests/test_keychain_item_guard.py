@@ -25,6 +25,7 @@ def _bash(command: str) -> str:
         "security find-generic-password -s key-replace -w",
         "security find-generic-password -w -a BWS_ACCESS_TOKEN -s 'key-replace'",
         'TOKEN="$(/usr/bin/security find-generic-password -skey-replace -w)"; echo hi',
+        "security find-generic-password -wskey-replace",
         "security \\\n  find-generic-password \\\n  -s key-replace -g",
         'S=key-replace; security find-generic-password -s "$S" -w',
         "security add-generic-password -U -s key-replace -a BWS_ACCESS_TOKEN -w x",

@@ -18,8 +18,8 @@ COMMAND=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/nul
 [ -n "$COMMAND" ] || exit 0
 
 printf '%s' "$COMMAND" | grep -qE '(find|add|delete)-generic-password' || exit 0
-# The name must stand alone, or follow `-s` with no space, so `key-replacement` doesn't match.
-printf '%s' "$COMMAND" | grep -qE "(^|[^A-Za-z0-9_-]|-s)($ITEMS)([^A-Za-z0-9_-]|\$)" || exit 0
+# The name must stand alone, or follow `-s` or `-ws` with no space, so `key-replacement` doesn't match.
+printf '%s' "$COMMAND" | grep -qE "(^|[^A-Za-z0-9_-]|[[:space:]]-[A-Za-z]*s)($ITEMS)([^A-Za-z0-9_-]|\$)" || exit 0
 
 jq -nc --arg r "KEYCHAIN-ITEM-GUARD: this command names a Keychain item that holds a tool's own BWS token ($ITEMS). Only the tool reads it. To check or replace the token, run the tool's own command, such as 'key-replace setup'. (security-standards)" \
   '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
