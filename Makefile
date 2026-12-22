@@ -94,10 +94,7 @@ fix:
 	@if [ -f .prettierrc ]; then $(call need,prettier,install it with: npm ci); prettier --write .; fi
 # code-standards:managed:end — content OUTSIDE these markers is yours and is preserved. Delete both markers to own the whole file: sync then writes nothing here and says so every run.
 
-.PHONY: install verify ownership strip-stanzas test check-integration
-
-check-integration:  ## integration tests against FACTORY_TEST_DSN, or a throwaway Postgres container
-	@PYBIN="$(PYBIN)" scripts/check-integration.sh
+.PHONY: install verify ownership strip-stanzas test
 
 install:  ## deploy artifacts, reconcile control-plane, regenerate OWNERSHIP.md, then verify
 	$(PY) -m security_scan.governance deploy

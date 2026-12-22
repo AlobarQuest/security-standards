@@ -1,13 +1,10 @@
 # governance-map.toml — single source of truth for tool ownership + build-agent alignment.
-# Lane rule: security-standards DETECTS, infraops-mcp-server MUTATES, change-manager APPROVES.
+# Lane rule: security-standards DETECTS, infraops-mcp-server MUTATES.
 #
-# Gating scope (be honest — this lane model must not create false confidence):
-#   change-manager's APPROVE lane gates the AUTONOMOUS path ONLY — the 4am security-drift
-#   executor, which is plan-hash-gated through change-manager before it applies anything.
-#   A live INTERACTIVE Claude session is NOT approval-gated: it reaches the infraops mutation
-#   tools directly, contained only by guardrails — permissions.deny (catastrophic commands),
-#   the high-power-gate hook, and the high-power-actions audit log.
-#   In one line: autonomous mutations are APPROVAL-gated; interactive mutations are GUARDRAIL-gated.
+# Gating scope (be honest — this lane model must not create false confidence): no approval lane
+#   exists. A live INTERACTIVE Claude session reaches the infraops mutation tools directly,
+#   contained only by guardrails — permissions.deny (catastrophic commands), the high-power-gate
+#   hook, and the high-power-actions audit log.
 #
 # Projected into: deploys + control-plane reconcile (make install), ~/.claude/OWNERSHIP.md + source headers (make ownership), verification (make verify).
 # Edit here. Each deployed artifact carries a generated "# Source of truth:" header — edit the source, then: cd ~/Projects/security-standards && make install.
@@ -178,7 +175,7 @@ path = "~/Projects/security-standards"
 class = "tool-home"
 lane = "detect"
 owns = ["security_scan (python package)", "security-scan.sh", "skills-security-scan.sh", "bws-write-guard.sh", "bws-read-guard.sh", "keychain-item-guard.sh", "bws-scan-gate.sh"]
-consumers = ["security-standards", "infraops-mcp-server", "change-manager"]
+consumers = ["security-standards", "infraops-mcp-server"]
 
 [[repo]]
 name = "code-standards"
@@ -200,7 +197,7 @@ owns = [
 # Consumers pin a full SHA in their own .github/workflows/factory-runner-pilot.yml; the
 # caller's `uses:` SHA IS the installed CLI revision (WS-P2.23). So a merge here reaches
 # nobody until a consumer deliberately advances its pin -- see the tool-home landing rule.
-consumers = ["intent-packages", "orchestrator", "brain"]
+consumers = []
 
 [[repo]]
 name = "infraops-mcp-server"
@@ -217,20 +214,6 @@ owns = [
 
 # The change-window lane runs infraops' run-window from a fresh clone of infraops main each pass
 # (orchestrator ADR-0059 amendments 14 and 15, D-66 A); the orchestrator owns only the launcher.
-[[repo]]
-name = "orchestrator"
-path = "~/Projects/orchestrator"
-class = "tool-home"
-lane = "execute"
-owns = ["change-window lane launcher (scripts/run-change-window.sh, lanes/change-window/)"]
-
-[[repo]]
-name = "change-manager"
-path = "~/Projects/change-manager"
-class = "tool-home"
-lane = "approve"
-owns = ["change-manager FastAPI service"]
-
 # Consumer build agents (registered in Task 10). BWS-consuming repos.
 [[repo]]
 name = "Contacts"
@@ -265,12 +248,6 @@ uses_bws = true
 [[repo]]
 name = "vps-backup"
 path = "~/Projects/vps-backup"
-class = "consumer"
-uses_bws = true
-
-[[repo]]
-name = "intent-packages"
-path = "~/Projects/intent-packages"
 class = "consumer"
 uses_bws = true
 

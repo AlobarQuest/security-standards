@@ -1,7 +1,7 @@
 # 2026-07-06: Factory Store Integration Gate
 
 **Domain:** technical
-**Status:** decided
+**Status:** superseded 2026-12-22: the factory store, its tests, and `make check-integration` were removed with version 1 (AppWardens/sds-work#23)
 
 ## Context
 
