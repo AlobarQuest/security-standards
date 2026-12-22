@@ -110,16 +110,15 @@ disciplined (don't mix read/triage with infra mutation; be explicit about *why*)
 
 ## Governance & deployment model
 
-The tooling is deliberately split across **three repos** so no single agent session both finds a
-problem and acts on it unchecked (separation of duties):
+The tooling is deliberately split across **two repos**, one that finds problems and one that changes
+infrastructure:
 
 - **DETECT** — this repo (scanners + guard hooks)
-- **APPROVE** — `change-manager` (plan-hash approval gate)
-- **MUTATE** — `infraops` (the infra tools + the scheduled drift executor)
+- **MUTATE** — `infraops` (the infra tools + the nightly drift job)
 
-The full lane model, the ingress/egress wiring, and the honest scope of the word "approve" (only the
-*autonomous* 4am pathway is approval-gated; interactive sessions are guardrail-gated) are in the
-[environment overview](docs/security-environment-overview.md#who-owns-what--the-3-lane-governance-model).
+No approval lane exists. The nightly drift job applies its own narrow set of safe fixes, and
+interactive sessions are guardrail-gated. The full lane model and the ingress/egress wiring are in the
+[environment overview](docs/security-environment-overview.md#who-owns-what--the-lane-governance-model).
 
 **Deploy is from the local checkout, not CI.** `make install` reads *this working tree* and installs
 the guards + scanner onto `~/.claude/`, regenerates the ownership map, and verifies it. Because the

@@ -1,0 +1,59 @@
+path = "tests/test_factory_db.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "19 test(s) removed: test_append_links_exactly_as_the_file_does, test_trigger_refuses_update_delete_truncate_even_for_the_owner, test_roles_hold_only_their_grants, test_a_row_that_does_not_link_is_refused_whatever_the_role, test_a_linked_row_with_a_forged_hash_is_refused_whatever_the_role, ..."
+evidence = [
+    "test_append_links_exactly_as_the_file_does\ndef (chain_db):\nfile_records = [store.append_event(_event(n)) for n in range(3)]\ndb_records = [db.append_event(chain_db.append, _event(n)) for n in range(3)]…",
+    "test_trigger_refuses_update_delete_truncate_even_for_the_owner\ndef (chain_db):\ndb.append_event(chain_db.append, _event(1))\nfor statement in (\n\"UPDATE factory_events SET event = '{}'\",\n\"DELETE FROM fac…",
+    "test_roles_hold_only_their_grants\ndef (chain_db):\ndb.append_event(chain_db.append, _event(1))\n_assert_roles_hold_only_their_grants(chain_db)\nassert len(_rows(chain_db.owner)) == 1",
+    "test_a_row_that_does_not_link_is_refused_whatever_the_role\ndef (chain_db):\ndb.append_event(chain_db.append, _event(1))\nhead = _rows(chain_db.read)[-1][2]\nfor seq, prev in ((3, head), (2, \"c\" * 64), (1…",
+    "test_a_linked_row_with_a_forged_hash_is_refused_whatever_the_role\ndef (chain_db):\ndb.append_event(chain_db.append, _event(1))\nhead = _rows(chain_db.read)[-1][2]\nevent = envelope.canonical_json(_event(…",
+    "test_duplicate_event_id_fails_and_writes_nothing\ndef (chain_db):\ndb.append_event(chain_db.append, _event(1))\nwith pytest.raises(db.ChainError, match=\"UniqueViolation\"):\ndb.append_event(chain_db.append…",
+    "test_concurrent_appends_stay_linear\ndef (chain_db):\nerrors: list[BaseException] = []\ndef writer(base: int) -> None:\nfor n in range(10):\ntry:\ndb.append_event(chain_db.append, _event(base * 100 + n))\nex…",
+    "test_verify_finds_a_tampered_row\ndef (chain_db):\nfor n in range(3):\ndb.append_event(chain_db.append, _event(n))\nwith _psycopg().connect(chain_db.owner) as conn:  # only the owner can lift the trigger\n…",
+    "test_emit_stdout_parses_to_the_emitted_id\ndef (chain_db, tmp_path):\nargs = [\"emit\", \"--actor\", \"devon\", \"--action\", \"package.approved\", \"--result\", \"success\"]\nproc = _cli([*args, \"--ref\", \"test\"], cha…",
+    "test_one_wrong_part_fails_closed_and_prints_no_password\ndef (chain_db, tmp_path, override):\nargs = [\"emit\", \"--actor\", \"devon\", \"--action\", \"test.ping\", \"--result\", \"success\"]\nproc = _cli([*args, \"--r…",
+    "test_verify_under_the_read_password\ndef (chain_db, monkeypatch, capsys):\ndb.append_event(chain_db.append, _event(1))\n_setenv(monkeypatch, chain_db.env(chain.READ_ROLE))\nassert main([\"verify\"]) == 0\nas…",
+    "test_verify_anchor_round_trip\ndef (chain_db, monkeypatch, capsys):\n_setenv(monkeypatch, chain_db.env())\nfor n in range(3):\ndb.append_event(chain_db.append, _event(n))\nassert main([\"verify\", \"--record-…",
+    "test_import_reproduces_the_file_chain\ndef (chain_db, monkeypatch, capsys):\nrecords = [store.append_event(_event(n)) for n in range(5)]\n_setenv(monkeypatch, chain_db.env())  # the import runs as the ap…",
+    "test_import_refuses_a_tampered_file_and_writes_nothing\ndef (chain_db):\nfor n in range(3):\nstore.append_event(_event(n))\nlines = store.events_path().read_text().splitlines()\nlines[1] = lines[1].replace…",
+    "test_import_refuses_a_duplicate_event_id_and_writes_nothing\ndef (chain_db, tmp_path):\n\"\"\"The file store never enforced unique ids, so a file can verify and still hold one.\"\"\"\npath = tmp_path / \"dup.js…",
+    "test_setup_reruns_on_a_populated_chain_and_changes_nothing\ndef (chain_db):\nrecords = [db.append_event(chain_db.append, _event(n)) for n in range(5)]\nrows, state = _rows(chain_db.owner), _schema_state(…",
+    "test_owner_drop_then_setup_then_reimport_restores_the_chain\ndef (chain_db, monkeypatch, capsys):\nfresh = _schema_state(chain_db.owner)  # the fixture's fresh setup, before any row\nrecords = [store.app…",
+    "test_only_the_owner_can_drop_the_chain\ndef (chain_db):\nfor n in range(5):\ndb.append_event(chain_db.append, _event(n))\nrows, state = _rows(chain_db.owner), _schema_state(chain_db.owner)\nassert _refused…",
+    "test_verify_walk_of_a_mac_sized_chain\ndef (chain_db, tmp_path):\n\"\"\"Synthetic: never a copy of ~/.factory/events.jsonl. Prints the timing for the report.\"\"\"\npath = tmp_path / \"synthetic.jsonl\"\nhead = _…",
+]
+covers = [
+    "6050d95162c3654c",
+    "d8e5e4af3494a6a3",
+    "b15849652ac55be7",
+    "ae651d1586e6e5ad",
+    "68ccfda2d7415e44",
+    "25dd4214a46fd38f",
+    "37e0c655f384dacd",
+    "bbd98c60b2e49391",
+    "74a4d3898391c942",
+    "355794f05934302f",
+    "c09f40ec182c91d7",
+    "a94166d77f83cb1d",
+    "1b5cd01358d5308a",
+    "821769b2a024677a",
+    "e2ed21d4731c8c19",
+    "5f68d9b3d722fea8",
+    "9d8a0e8be32934a6",
+    "f29c751aec99cec5",
+    "42f4c4058331626b",
+]
+reason = "SDS version 1 is retired (AppWardens/sds-work#23, step 2 names the rest of factory_events in security-standards). Its database is deleted, and the removed tests and CI job covered only that library."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 65 removed tests import and exercise only factory_events; the removed fixtures, emitter_contract.py, check-integration.sh and the Extended tests job served only those tests. No surviving code here imports the library, and the only importers left in the local repositories are the retired intent-packages and orchestrator. The required checks (\"Lint, type-check, and test\" and \"scan\") are unchanged and pass on 6cfc40a, with 191 tests, ruff, and pyright also clean locally. Production Coolify no longer lists the orchestrator, Change Manager, or a factory-events database, so the removed tests protect nothing that runs."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Finish retiring SDS version 1. The work is issue #23 in AppWardens/sds-work: read it and its comments with gh, then do steps 2 to 5.\" (2026-12-22; step 2 of that issue names the rest of factory_events in security-standards)"
+recorded = "2026-12-22T23:39:56+00:00"
