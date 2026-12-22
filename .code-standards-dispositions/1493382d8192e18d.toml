@@ -1,0 +1,41 @@
+path = "tests/test_factory_store.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "10 test(s) removed: test_append_builds_genesis_then_chains, test_append_rejects_invalid_event, test_event_ids_and_iter_records, test_verify_chain_clean, test_verify_chain_detects_tampered_middle_line, ..."
+evidence = [
+    "test_append_builds_genesis_then_chains\ndef (tmp_path):\nline1 = store.append_event(_event(1))\nline2 = store.append_event(_event(2))\nassert line1[\"seq\"] == 1 and line1[\"prev_hash\"] == store.GENESIS\nasse…",
+    "test_append_rejects_invalid_event\ndef ():\nwith pytest.raises(envelope.EnvelopeError):\nstore.append_event({\"schema\": \"factory-event/v1\"})",
+    "test_event_ids_and_iter_records\ndef ():\nstore.append_event(_event(1))\nstore.append_event(_event(2))\nids = store.event_ids()\nassert len(ids) == 2\nassert [r[\"seq\"] for r in store.iter_records()] == [1, …",
+    "test_verify_chain_clean\ndef ():\nfor n in range(5):\nstore.append_event(_event(n))\nassert store.verify_chain() == []",
+    "test_verify_chain_detects_tampered_middle_line\ndef (tmp_path):\nfor n in range(5):\nstore.append_event(_event(n))\npath = store.events_path()\nlines = path.read_text().splitlines()\ndoctored = json.loads(l…",
+    "test_verify_chain_detects_deleted_line\ndef (tmp_path):\nfor n in range(5):\nstore.append_event(_event(n))\npath = store.events_path()\nlines = path.read_text().splitlines()\ndel lines[1]\npath.write_text(\"\\…",
+    "test_empty_store_verifies_and_has_no_head\ndef ():\nassert store.verify_chain() == []\nassert store.head() is None\nassert store.event_ids() == set()",
+    "test_verify_chain_reports_line_missing_event_key\ndef (tmp_path):\nfor n in range(3):\nstore.append_event(_event(n))\npath = store.events_path()\nlines = path.read_text().splitlines()\ndoctored = json.loads…",
+    "test_verify_tolerates_torn_tail_when_flagged\ndef ():\nfor n in range(3):\nstore.append_event(_event(n))\npath = store.events_path()\nwith path.open(\"a\") as fh:\nfh.write('{\"seq\": 4, \"prev_hash\": \"abc\", \"ha…",
+    "test_torn_middle_line_fails_even_with_flag\ndef ():\nfor n in range(3):\nstore.append_event(_event(n))\npath = store.events_path()\nlines = path.read_text().splitlines()\nlines[1] = lines[1][:20]  # torn mi…",
+]
+covers = [
+    "9079b66f7dbda657",
+    "681fbe55a802c89f",
+    "5ca0f9115341caf7",
+    "34fec286cc01c85e",
+    "7340d41f82953fc6",
+    "823491438d10aad1",
+    "3c0f0341434628cd",
+    "57cbce915bda4565",
+    "e5c477482478526f",
+    "9e6d93bbb5dcad23",
+]
+reason = "SDS version 1 is retired (AppWardens/sds-work#23, step 2 names the rest of factory_events in security-standards). Its database is deleted, and the removed tests and CI job covered only that library."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 65 removed tests import and exercise only factory_events; the removed fixtures, emitter_contract.py, check-integration.sh and the Extended tests job served only those tests. No surviving code here imports the library, and the only importers left in the local repositories are the retired intent-packages and orchestrator. The required checks (\"Lint, type-check, and test\" and \"scan\") are unchanged and pass on 6cfc40a, with 191 tests, ruff, and pyright also clean locally. Production Coolify no longer lists the orchestrator, Change Manager, or a factory-events database, so the removed tests protect nothing that runs."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Finish retiring SDS version 1. The work is issue #23 in AppWardens/sds-work: read it and its comments with gh, then do steps 2 to 5.\" (2026-12-22; step 2 of that issue names the rest of factory_events in security-standards)"
+recorded = "2026-12-22T23:39:56+00:00"

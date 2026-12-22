@@ -1,0 +1,47 @@
+path = "tests/test_factory_envelope.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "13 test(s) removed: test_make_event_produces_valid_event, test_deterministic_event_id_is_stable_and_prefixed, test_new_event_id_unique_and_valid_shape, test_validate_rejects_bad_result, test_validate_rejects_unknown_field, ..."
+evidence = [
+    "test_make_event_produces_valid_event\ndef ():\nev = _valid_event()\nenvelope.validate_event(ev)  # must not raise\nassert ev[\"schema\"] == \"factory-event/v1\"\nassert ev[\"work_package\"] is None and ev[\"input…",
+    "test_deterministic_event_id_is_stable_and_prefixed\ndef ():\na = envelope.deterministic_event_id(\"high-power-audit\", \"rawline\")\nb = envelope.deterministic_event_id(\"high-power-audit\", \"rawline\")\nc = env…",
+    "test_new_event_id_unique_and_valid_shape\ndef ():\na, b = envelope.new_event_id(), envelope.new_event_id()\nassert a != b and a.startswith(\"evt-\")",
+    "test_validate_rejects_bad_result\ndef ():\nev = _valid_event()\nev[\"result\"] = \"ok\"\nwith pytest.raises(envelope.EnvelopeError):\nenvelope.validate_event(ev)",
+    "test_validate_rejects_unknown_field\ndef ():\nev = _valid_event()\nev[\"extra\"] = 1\nwith pytest.raises(envelope.EnvelopeError):\nenvelope.validate_event(ev)",
+    "test_validate_rejects_non_z_timestamp\ndef ():\nev = _valid_event()\nev[\"timestamp\"] = \"2026-07-02T23:33:35+00:00\"\nwith pytest.raises(envelope.EnvelopeError):\nenvelope.validate_event(ev)",
+    "test_canonical_json_sorted_and_compact\ndef ():\nassert envelope.canonical_json({\"b\": 1, \"a\": [1, 2]}) == b'{\"a\":[1,2],\"b\":1}'",
+    "test_make_event_rejects_unregistered_actor\ndef ():\nwith pytest.raises(envelope.EnvelopeError, match=\"not a registered agent_id\"):\nenvelope.make_event(\nactor=\"totally-invented\",\naction=\"tool.test\",\nres…",
+    "test_make_event_accepts_registered_actor\ndef ():\nevent = envelope.make_event(\nactor=\"factory-runner\",\naction=\"tool.test\",\nresult=\"unknown\",\ntimestamp=\"2026-07-03T00:00:00Z\",\nsource={\"system\": \"direct\"…",
+    "test_make_event_accepts_orchestrator_source\ndef ():\nevent = envelope.make_event(\nactor=\"devon\",\naction=\"orchestrator.evidence_recorded\",\nresult=\"success\",\nsource={\"system\": \"orchestrator\", \"ref\": \"orc…",
+    "test_schema_accepts_the_portfolio_scan_source\ndef ():\n\"\"\"ADR-0059 Amendment 11 decision item 5: D-56 adds exactly one `source.system` value.\"\"\"\nenvelope.validate_event(_portfolio_scan_event(\"portfolio…",
+    "test_schema_still_refuses_an_unknown_source_system\ndef ():\nwith pytest.raises(envelope.EnvelopeError, match=\"source/system\"):\nenvelope.validate_event(_portfolio_scan_event(\"portfolio-feed\"))",
+    "test_schema_accepts_the_mac_conformance_facts_source\ndef ():\n\"\"\"ADR-0059 Amendment 13 decision item 7: D-62 adds exactly one `source.system` value.\"\"\"\nev = _valid_event()\nev[\"actor\"] = \"mac-conformanc…",
+]
+covers = [
+    "bb8bcd0a808e5745",
+    "fe2841daa7d6a575",
+    "8840a9d1b456cfb1",
+    "62129da836c15698",
+    "c9eacf20b7b8b3f5",
+    "ba19ad96121db1fd",
+    "96a532c97dfcdc7b",
+    "62b581d6b0523b2d",
+    "52f54c10ef11aec0",
+    "641af03fa289b943",
+    "5cc25e050a88cd15",
+    "30ca34fcb9fc8d3a",
+    "7e353e27a0c494fb",
+]
+reason = "SDS version 1 is retired (AppWardens/sds-work#23, step 2 names the rest of factory_events in security-standards). Its database is deleted, and the removed tests and CI job covered only that library."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 65 removed tests import and exercise only factory_events; the removed fixtures, emitter_contract.py, check-integration.sh and the Extended tests job served only those tests. No surviving code here imports the library, and the only importers left in the local repositories are the retired intent-packages and orchestrator. The required checks (\"Lint, type-check, and test\" and \"scan\") are unchanged and pass on 6cfc40a, with 191 tests, ruff, and pyright also clean locally. Production Coolify no longer lists the orchestrator, Change Manager, or a factory-events database, so the removed tests protect nothing that runs."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Finish retiring SDS version 1. The work is issue #23 in AppWardens/sds-work: read it and its comments with gh, then do steps 2 to 5.\" (2026-12-22; step 2 of that issue names the rest of factory_events in security-standards)"
+recorded = "2026-12-22T23:39:56+00:00"

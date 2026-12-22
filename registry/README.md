@@ -30,7 +30,6 @@ reality — the weekly audit review and later-phase cross-checks are the defense
 
 ## Rules
 
-- `factory_events` rejects direct emits whose actor is not a registered agent_id.
 - Any registered id validates regardless of `status` (`reserved`/`retired` are
   documentation) — historical replays stay valid forever.
 - Identity declaration: session-spawning runtimes set `FACTORY_AGENT_ID` (stamped

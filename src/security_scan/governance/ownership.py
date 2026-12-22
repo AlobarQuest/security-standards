@@ -39,11 +39,10 @@ def render_ownership(manifest: Manifest) -> str:
         "<!-- Generated from governance-map.toml in security-standards. Do not hand-edit. -->",
         "<!-- Regenerate: cd ~/Projects/security-standards && make ownership -->",
         "",
-        "**Lane model:** security-standards DETECTS · infraops-mcp-server MUTATES · "
-        "change-manager APPROVES.",
+        "**Lane model:** security-standards DETECTS · infraops-mcp-server MUTATES.",
         "",
-        "**Gating scope (be honest):** the *approve* lane (change-manager) gates the "
-        "**autonomous** 4am drift executor only. An **interactive** session reaches infraops "
+        "**Gating scope (be honest):** no approval lane exists. The **autonomous** nightly "
+        "drift job applies its own safe fixes. An **interactive** session reaches infraops "
         "mutation tools directly — guardrail-gated (`permissions.deny` + high-power-gate hook "
         "+ audit log), not approval-gated.",
         "",

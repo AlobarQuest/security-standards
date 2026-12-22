@@ -1,0 +1,23 @@
+path = ".github/workflows/extended-tests.yml"
+pattern = "RH-15"
+kind = "gate-file-deleted"
+detail = "gate file deleted: the file was deleted"
+evidence = [
+    "the file was deleted",
+]
+covers = [
+    "4470648c1e1c2339",
+]
+reason = "SDS version 1 is retired (AppWardens/sds-work#23, step 2 names the rest of factory_events in security-standards). Its database is deleted, and the removed tests and CI job covered only that library."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 65 removed tests import and exercise only factory_events; the removed fixtures, emitter_contract.py, check-integration.sh and the Extended tests job served only those tests. No surviving code here imports the library, and the only importers left in the local repositories are the retired intent-packages and orchestrator. The required checks (\"Lint, type-check, and test\" and \"scan\") are unchanged and pass on 6cfc40a, with 191 tests, ruff, and pyright also clean locally. Production Coolify no longer lists the orchestrator, Change Manager, or a factory-events database, so the removed tests protect nothing that runs."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Finish retiring SDS version 1. The work is issue #23 in AppWardens/sds-work: read it and its comments with gh, then do steps 2 to 5.\" (2026-12-22; step 2 of that issue names the rest of factory_events in security-standards)"
+recorded = "2026-12-22T23:39:56+00:00"

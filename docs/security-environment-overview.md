@@ -94,41 +94,35 @@ flowchart TB
   REAL INFRASTRUCTURE  (VPS · Coolify · DNS · databases · secrets)
 ```
 
-## Who owns what — the 3-lane governance model
+## Who owns what — the lane governance model
 
-Beyond the per-session guards, the *tooling* is split into three repos so that no single agent
-session both finds a problem and acts on it unchecked — separation of duties:
+Beyond the per-session guards, the *tooling* is split into two repos: one finds problems, and the
+other changes infrastructure:
 
 ```mermaid
 flowchart LR
     subgraph DET["DETECT — security-standards"]
         d1["scanners + the guard hooks<br/>(finds drift / leaks)"]
     end
-    subgraph APP["APPROVE — change-manager"]
-        a1["plan-hash gate<br/>(approves a specific plan)"]
-    end
     subgraph MUT["MUTATE — infraops"]
-        m1["~213 infra tools<br/>+ the 4am drift executor"]
+        m1["~213 infra tools<br/>+ the nightly drift job"]
     end
 
-    d1 -->|"findings"| a1
-    a1 -->|"approved plan"| m1
+    d1 -->|"findings"| m1
     LIVE["A live INTERACTIVE session"]:::live -.->|"reaches mutation tools directly<br/><b>guardrail-gated, NOT approval-gated</b>"| m1
 
     classDef live fill:#fff3cd,stroke:#d39e00,color:#000;
 ```
 
-**The honest scope (important — don't over-trust the word "approve"):**
-- **Autonomous mutations** (the unattended 4am security-drift executor) ARE *approval-gated*: the
-  detector posts findings, change-manager approves a specific plan (verified by a plan-hash), then
-  infraops applies it.
-- **Interactive mutations** (you, in a live Claude session) are NOT approval-gated. They reach the
-  infra tools directly and are held only by the **guardrails** above (`permissions.deny` + the
-  high-power-gate hook + the audit log). The lane model governs the *autonomous* pathway.
+**The honest scope:** no approval lane exists.
+- **Autonomous mutations** (the nightly drift job) are limited to a narrow, safe, reversible
+  allowlist. Everything else is reported for a person to act on.
+- **Interactive mutations** (you, in a live Claude session) reach the infra tools directly and are
+  held only by the **guardrails** (`permissions.deny` + the high-power-gate hook + the audit log).
 
 ## How the systems wire together (ingress / egress)
 
-The three lanes aren't standalone — they form a chain, with several supporting systems feeding in
+The lanes aren't standalone — they form a chain, with several supporting systems feeding in
 (ingress) and being acted upon (egress). This is the connectivity axis of the security posture.
 
 ```mermaid
@@ -136,13 +130,11 @@ flowchart TB
     subgraph EXT["External trust anchors"]
         GH["GitHub (alobarquest) + Bitbucket mirror<br/><i>reviewed pushes — access control IS the trust boundary</i>"]:::ext
         BWS["Bitwarden Secrets Manager<br/><i>runtime secret store</i>"]:::ext
-        AID["Alobar ID (Authentik)<br/><i>forward-auth</i>"]:::ext
     end
 
     SS["<b>DETECT — security-standards</b><br/>source of truth: security_scan pkg ·<br/>security-scan.sh · bws-*-guard hooks · governance-map"]:::det
     CP["<b>~/.claude control plane</b> (git repo)<br/>deployed guards + scanner + OWNERSHIP.md · tamper-evidence"]:::cp
-    IO["<b>MUTATE — infraops-mcp-server</b><br/>~213 infra tools · security-drift subsystem · 4am executor"]:::mut
-    CM["<b>APPROVE — change-manager</b> (deployed service)<br/>plan-hash approval ledger · /api/sync"]:::app
+    IO["<b>MUTATE — infraops-mcp-server</b><br/>~213 infra tools · security-drift subsystem · nightly drift job"]:::mut
     CONS["<b>GOVERNED consumer repos</b> (ingress — enforced upon)<br/>Contacts · FacelessTT · imap-mcp-server ·<br/>rental-investment-calculator · VideoCreator · vps-backup"]:::gov
     STATE[("Runtime state (0600, repo-less)<br/>~/.config/infra-drift · ~/.claude/audit")]:::st
     INFRA[("Real infra<br/>VPS · Coolify · DNS · DBs")]:::inf
@@ -151,21 +143,16 @@ flowchart TB
     CP -->|"guards enforce / scan every session + repo"| CONS
     IO -->|"runs deployed scanner; parses output by<br/>SCANNER_OUTPUT_VERSION contract"| CP
     IO -.->|"read-guard canary + blessed-source compare<br/>(depends on repo present)"| SS
-    IO -->|"POST findings /api/sync"| CM
-    CM -->|"approved plan (plan-hash) — AUTONOMOUS path only"| IO
-    IO -->|"apply approved fixes"| INFRA
+    IO -->|"apply safe fixes"| INFRA
     IO <-->|"baselines · hashes · audit log"| STATE
     CONS -.->|"fetch secrets by UUID at runtime"| BWS
-    CM -.->|"protected by"| AID
     SS --> GH
     IO --> GH
-    CM --> GH
 
     classDef ext fill:#eceff1,stroke:#607d8b,color:#000;
     classDef det fill:#e8f5e9,stroke:#2e7d32,color:#000;
     classDef cp fill:#fff8e1,stroke:#f9a825,color:#000;
     classDef mut fill:#e3f2fd,stroke:#1565c0,color:#000;
-    classDef app fill:#ede7f6,stroke:#5e35b1,color:#000;
     classDef gov fill:#fde2e2,stroke:#c0392b,color:#000;
     classDef st fill:#f3e5f5,stroke:#8e24aa,color:#000;
     classDef inf fill:#cfd8dc,stroke:#263238,color:#000;
@@ -175,12 +162,12 @@ flowchart TB
 
 ```
    GitHub (reviewed pushes; access control = trust boundary) + Bitbucket mirror
-        ▲ push        ▲ push          ▲ push
-   [DETECT]        [MUTATE]        [APPROVE]
-   security-       infraops-mcp    change-manager  ◄── Alobar ID (forward-auth)
-   standards       server          (deployed svc, plan-hash)
-     │  make          │  │ POST findings   ▲
-     │  install       │  └ (/api/sync) ────┘ approved plan (plan-hash) — AUTONOMOUS only
+        ▲ push        ▲ push
+   [DETECT]        [MUTATE]
+   security-       infraops-mcp
+   standards       server
+     │  make          │
+     │  install       │
      ▼                │  runs deployed scanner; parses output
    ~/.claude  ◄───────┘  (SCANNER_OUTPUT_VERSION contract; blessed-source compare)
    control plane
@@ -190,7 +177,7 @@ flowchart TB
    (Contacts · FacelessTT · imap-mcp-server ·
     rental-investment-calculator · VideoCreator · vps-backup)
 
-   infraops ── apply approved fixes ──► REAL INFRA (VPS · Coolify · DNS · DBs)
+   infraops ── apply safe fixes ──► REAL INFRA (VPS · Coolify · DNS · DBs)
    infraops ◄─ baselines · hashes · audit log ─► ~/.config/infra-drift, ~/.claude/audit
 ```
 
@@ -202,37 +189,24 @@ flowchart TB
 | `~/.claude` guards → every session + consumer repo | PreToolUse/Stop enforcement, session-end scan | egress | the actual enforcement surface |
 | infraops → `~/.claude/bin/security-scan.sh` | runs the **deployed** scanner, parses its stdout | → infraops | the detector→mutator **contract**, versioned by `SCANNER_OUTPUT_VERSION` (skew fails loud) |
 | infraops → security-standards repo | read-guard canary + deployed-vs-**blessed-source** compare | → infraops | infraops depends on the repo present at its path |
-| infraops → change-manager (`/api/sync`) | drift findings posted | egress | the autonomous lane handoff (to the **deployed** CM service) |
-| change-manager → infraops executor | approved plan, gated by plan-hash | → infraops | the approval gate — **autonomous path only** |
-| infraops executor → real infra | applies approved fixes | egress | the **4am** approved-plan apply; the **3am** drift job also auto-fixes a narrow allowlisted set directly |
+| infraops drift job → real infra | applies safe fixes | egress | the **3am** job auto-fixes a narrow allowlisted set directly |
 | infraops ↔ runtime state | baselines · hashes · audit log (0600) | both | repo-less machine state the gate depends on |
 | consumer repos → BWS | runtime secret fetch by UUID | egress | secrets never live in a repo |
 | consumer repos ← guards | subjects of enforcement (declare `.bws-secrets.toml`) | ingress | "governed" — they consume the posture, don't produce it |
-| change-manager ← Alobar ID | forward-auth | ingress | the approve service is itself access-controlled |
 | all repos → GitHub | reviewed pushes (+ Bitbucket mirror) | egress | GitHub access control is the **accepted trust boundary** (ADR 0001) |
 
 **Read it as one sentence:** *security-standards* defines and deploys the controls → *infraops*
-runs the deployed detector and is the only thing that touches infra → but on the autonomous path it
-must get a plan approved by *change-manager* first → while *consumer repos* are simply governed by
+runs the deployed detector and is the only thing that touches infra → while *consumer repos* are simply governed by
 the deployed guards and pull their secrets from *BWS* — and *GitHub* access control underwrites the
 trust of every source.
 
-## The autonomous pathway (two scheduled jobs)
+## The autonomous pathway
 
-Autonomous mutation happens in **two** distinct scheduled passes, gated differently:
-
-- **3am — the drift job** (`drift-audit.sh`, `com.devon.infra-drift` @ 03:00): a `security-drift`
-  run **scans → classifies (deny-by-default taxonomy) → auto-fixes a narrow, safe, reversible set
-  (chmod on an allowlist, held by runtime symlink/owner guards) → posts everything else to
-  change-manager for approval → emails only NEW urgent items.** Anything unrecognized is treated as
-  URGENT/manual, never auto-applied.
-- **4am — the executor** (`change-window.sh`, `com.devon.change-window` @ 04:00): applies the plans
-  change-manager **approved** from a prior run, **verbatim** (no LLM), gated on a **plan-hash** so it
-  can only apply the exact plan that was approved — any mismatch refuses and alerts.
-
-So there are **two automated mutation moments with different gates**: the 3am narrow auto-fix
-(deny-by-default allowlist + runtime guards) and the 4am approved-plan apply (plan-hash). Everything
-else waits for a human.
+Autonomous mutation happens in one scheduled pass, the **3am drift job** (`drift-audit.sh`,
+`com.devon.infra-drift` @ 03:00). A `security-drift` run **scans → classifies (deny-by-default
+taxonomy) → auto-fixes a narrow, safe, reversible set (chmod on an allowlist, held by runtime
+symlink/owner guards) → reports everything else.** Anything unrecognized is treated as
+URGENT/manual, never auto-applied, and waits for a person.
 
 ## Where the pieces live
 

@@ -5,11 +5,11 @@ terms:
   test_execution: run test suites and linters
   pr_open: open pull requests (never merge)
   merge_to_main: merge PRs / push to a default branch
-  event_emit: append events to the factory-events store
+  event_emit: append events to the factory-events store (deleted 2026-12-22; kept for retired identities)
   infra_mutation: mutate live infrastructure (Coolify, VPS, DNS, Hetzner) via gated tools
   drift_detection: scan live infra/config and detect drift against standards
-  change_filing: file change items into change-manager for approval
-  change_approval: approve or reject change-manager items
+  change_filing: file change items into version 1's change-manager (deleted 2026-12-22; kept for retired identities)
+  change_approval: approve or reject version 1's change-manager items (deleted 2026-12-22; kept for retired identities)
   secret_read: read secrets from BWS/Keychain at runtime
   secret_write: write or update secrets in BWS
   credential_create: mint new credentials at a provider console

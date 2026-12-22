@@ -1,0 +1,31 @@
+path = "tests/test_factory_cli.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "5 test(s) removed: test_emit_appends_valid_event, test_emit_json_payload, test_emit_rejects_bad_action, test_usage_error_exits_1, test_help_exits_0"
+evidence = [
+    "test_emit_appends_valid_event\ndef (capsys, memory_chain):\nrc = main(\n[\n\"emit\",\n\"--actor\",\n\"devon\",\n\"--action\",\n\"factory.bootstrap\",\n\"--result\",\n\"success\",\n\"--ref\",\n\"manual\",\n]\n)\nassert rc == 0\nout = c…",
+    "test_emit_json_payload\ndef (memory_chain):\npayload = json.dumps({\"note\": \"hello\"})\nrc = main(\n[\n\"emit\",\n\"--actor\",\n\"devon\",\n\"--action\",\n\"factory.note\",\n\"--result\",\n\"success\",\n\"--ref\",\n\"manual\",\n\"--evi…",
+    "test_emit_rejects_bad_action\ndef (memory_chain):\nrc = main(\n[\n\"emit\",\n\"--actor\",\n\"devon\",\n\"--action\",\n\"no-dots-here!\",\n\"--result\",\n\"success\",\n\"--ref\",\n\"manual\",\n]\n)\nassert rc == 1\nassert memory_chain.…",
+    "test_usage_error_exits_1\ndef (capsys):\nrc = main(\n[\n\"emit\",\n\"--actor\",\n\"devon\",\n\"--action\",\n\"factory.x\",\n\"--result\",\n\"bogus\",\n\"--ref\",\n\"manual\",\n]\n)\nassert rc == 1",
+    "test_help_exits_0\ndef (capsys):\nassert main([\"--help\"]) == 0",
+]
+covers = [
+    "1b2b5ff205f8f8f5",
+    "07a1b4310374c290",
+    "1459c90d6c6d02e0",
+    "119a94dab95de285",
+    "e698d07697e1d4f8",
+]
+reason = "SDS version 1 is retired (AppWardens/sds-work#23, step 2 names the rest of factory_events in security-standards). Its database is deleted, and the removed tests and CI job covered only that library."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All 65 removed tests import and exercise only factory_events; the removed fixtures, emitter_contract.py, check-integration.sh and the Extended tests job served only those tests. No surviving code here imports the library, and the only importers left in the local repositories are the retired intent-packages and orchestrator. The required checks (\"Lint, type-check, and test\" and \"scan\") are unchanged and pass on 6cfc40a, with 191 tests, ruff, and pyright also clean locally. Production Coolify no longer lists the orchestrator, Change Manager, or a factory-events database, so the removed tests protect nothing that runs."
+recorded = "2026-12-22T23:39:55+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Finish retiring SDS version 1. The work is issue #23 in AppWardens/sds-work: read it and its comments with gh, then do steps 2 to 5.\" (2026-12-22; step 2 of that issue names the rest of factory_events in security-standards)"
+recorded = "2026-12-22T23:39:56+00:00"
