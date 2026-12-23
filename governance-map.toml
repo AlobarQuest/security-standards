@@ -257,12 +257,16 @@ uses_bws = true
 
 # ───────────────────── Runtime state (deliberately repo-less) ─────────────────────
 [[runtime_dir]]
-path = "~/.config/infra-drift"
-note = "infra-drift env + security baselines; gitignored; machine-level."
+path = "~/.local/share/localops/retired-state"
+note = "archived settings and state of retired jobs, such as infra-drift; machine-level."
 
 [[runtime_dir]]
 path = "~/infra-drift/reports"
-note = "daily audit/remediation/security/change-window digests."
+note = "nightly estate-checks report, which the portfolio scan reads."
+
+[[runtime_dir]]
+path = "~/.local/share/localops/estate-checks"
+note = "estate-checks state: the alerts that may be open and the audit log's largest size."
 
 [[runtime_dir]]
 path = "~/.claude/audit"

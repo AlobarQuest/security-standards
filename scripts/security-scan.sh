@@ -9,7 +9,7 @@
 ###############################################################################
 # Source of truth: ~/Projects/security-standards/scripts/security-scan.sh (deployed → ~/.claude/bin/security-scan.sh)
 # Edit here, not in place; then: cd ~/Projects/security-standards && make install
-# OUTPUT CONTRACT (consumed by infraops src/security-drift/scan-parser.ts):
+# OUTPUT CONTRACT (consumed by localops src/estate_checks/scan.py):
 #   One finding per line:  printf '%-4s %-32s %s\n'  SEV  CHECK  detail
 #     SEV     in {FAIL,WARN,PASS}
 #     CHECK   dotted key, no spaces (e.g. credfile.over_permissive)
@@ -17,8 +17,8 @@
 #               "<path> (mode NNN) ..."  |  "<file>: <rest>"  |  leading "<path>"
 #   Non-matching lines (the banner, "=== summary ===") are ignored by the parser.
 # Bump SCANNER_OUTPUT_VERSION whenever the line shape OR a detail form above
-# changes, so the infraops parser fails LOUD on skew instead of silently parsing
-# zero findings at 3am. The infraops side reads this marker from the deployed file.
+# changes, so the localops reader fails LOUD on skew instead of silently parsing
+# zero findings at 3am. The localops side reads this marker from the deployed file.
 # SCANNER_OUTPUT_VERSION=1
 ###############################################################################
 set -uo pipefail   # deliberately NOT -e: run every check, don't abort early

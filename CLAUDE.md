@@ -9,8 +9,8 @@ handling). See `README.md` for the scanner/skill/CI surfaces and
 This repo is the **source of truth for deployed control-plane artifacts**, installed
 **from the local checkout** by `make install` (`security_scan.governance deploy`), not by CI:
 
-- `~/.claude/bin/security-scan.sh` — the drift-check runner. infraops-mcp-server's nightly
-  `com.devon.infra-drift` job runs it.
+- `~/.claude/bin/security-scan.sh` — the drift-check runner. localops's nightly
+  `com.devon.estate-checks` job runs it.
 - The BWS enforcement hooks in `~/.claude/hooks/` (`bws-write-guard.sh`,
   `bws-scan-gate.sh`, `bws-read-guard.sh`, `keychain-item-guard.sh`).
 
