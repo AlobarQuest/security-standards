@@ -257,8 +257,8 @@ uses_bws = true
 
 # ───────────────────── Runtime state (deliberately repo-less) ─────────────────────
 [[runtime_dir]]
-path = "~/.config/infra-drift"
-note = "env + security baselines of the retired infra-drift job; gitignored; machine-level."
+path = "~/.local/share/localops/retired-state"
+note = "archived settings and state of retired jobs, such as infra-drift; machine-level."
 
 [[runtime_dir]]
 path = "~/infra-drift/reports"
