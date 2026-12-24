@@ -142,7 +142,6 @@ class = "host"
 remote = "https://github.com/AlobarQuest/claude-control-plane.git"
 owns = [
   "~/.claude/CLAUDE.md (global session instructions)",
-  "~/.claude/RTK.md",
   "~/.claude/settings.json",
   "version-tracking of all deployed hooks + bin/ (source-of-truth: security-standards, code-standards)",
 ]
@@ -152,13 +151,6 @@ name = "CLAUDE.md"
 lane = "host"
 home_repo = "claude-control-plane"
 source = "CLAUDE.md"
-artifact_class = "hosted"
-
-[[tool]]
-name = "RTK.md"
-lane = "host"
-home_repo = "claude-control-plane"
-source = "RTK.md"
 artifact_class = "hosted"
 
 [[tool]]

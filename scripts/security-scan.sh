@@ -23,10 +23,10 @@
 ###############################################################################
 set -uo pipefail   # deliberately NOT -e: run every check, don't abort early
 
-# launchd hands cron-style jobs a minimal PATH that omits ~/.cargo/bin (where rtk
-# lives) and the Homebrew dirs, so tool-presence checks (rtk, jq, lsof) can
-# false-FAIL even when the tool is installed (see supply.rtk_missing). Normalize
-# PATH up front so detection never depends on which launchd job invoked us.
+# launchd hands cron-style jobs a minimal PATH that omits the Homebrew dirs, so a
+# check that needs a tool there (jq, for example) can false-FAIL even when the tool
+# is installed. Normalize PATH up front so detection never depends on which launchd
+# job invoked us.
 # (Mirrors the read-guard interpreter pin: don't trust the ambient PATH for
 # resolving our own dependencies.)
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -201,11 +201,6 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 7. Supply-chain tools
-# ---------------------------------------------------------------------------
-if have rtk; then emit PASS supply.rtk "rtk present ($(rtk --version 2>/dev/null | head -1))"; else emit FAIL supply.rtk_missing "rtk not on PATH"; fi
-
-# ---------------------------------------------------------------------------
 # 8. OS hardening toggles
 # ---------------------------------------------------------------------------
 ap="$(defaults read com.apple.screensaver askForPassword 2>/dev/null || echo 0)"
@@ -290,14 +285,14 @@ fi
 # ---------------------------------------------------------------------------
 # 13. Claude control-plane git drift (~/.claude tamper-evidence)
 #     ~/.claude is a git repo tracking the control-plane set (hooks, settings,
-#     .mcp.json, CLAUDE.md, RTK.md). An uncommitted/untracked change to the
+#     .mcp.json, CLAUDE.md). An uncommitted/untracked change to the
 #     CRITICAL set => FAIL (deny-by-default URGENT escalation). settings.local.json
 #     is expected churn => WARN controlplane.local_churn, dropped by taxonomy
 #     (logged, never escalated). READ-ONLY: never commits.
 # ---------------------------------------------------------------------------
 CP="$HOME/.claude"
 if have git && [ -d "$CP/.git" ]; then
-  crit="$(git -C "$CP" status --porcelain -- .gitignore settings.json .mcp.json CLAUDE.md RTK.md hooks/ statusline-command.sh 2>/dev/null)"
+  crit="$(git -C "$CP" status --porcelain -- .gitignore settings.json .mcp.json CLAUDE.md hooks/ statusline-command.sh 2>/dev/null)"
   if [ -n "$crit" ]; then
     while IFS= read -r l; do
       [ -n "$l" ] && emit FAIL controlplane.drift "uncommitted/untracked control-plane change: ${l} (review + commit if intended)"
