@@ -21,7 +21,7 @@ workflow only *runs* the scanner; it does not deploy.) Keep `main` current befor
 `make install`.
 
 `make install` also reads `~/Developer/code-standards` for the two code-standards hooks
-(`correction-recorder.sh`, `quality-gate.sh`), so that checkout must be on a current `main` too.
+(`quality-gate.sh`, `format-on-edit.sh`), so that checkout must be on a current `main` too.
 
 ## SessionStart auto-sync hook
 
