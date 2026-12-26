@@ -1,0 +1,18 @@
+path = ".github/workflows/quality.yml"
+pattern = "RH-15"
+kind = "check-removed"
+detail = "check removed: if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')"
+evidence = [
+    "if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')",
+]
+covers = [
+    "3aced30c6b0fb519",
+]
+reason = "The job's if: let the nightly schedule run through (github.ref is refs/heads/main there), where the scan has no base commit and fails with '--head needs --base'. The new condition runs it on pull_request and on push to main only; both still scan against a base. The schedule trigger and the check job are unchanged."
+recorded = "2026-12-26T20:06:29+00:00"
+
+[review]
+verdict = "accept"
+by = "independent reviewer agent"
+reason = "Read diff and workflow: new if: is pull_request || (push && ref main), so still runs on PRs and main pushes and skips schedule. BASE is github.event.before (push) or HEAD^1 (PR); on schedule event.before is empty so --head needs --base is true. Schedule trigger and check job unchanged; no PR/push coverage lost."
+recorded = "2026-12-26T20:06:49+00:00"
