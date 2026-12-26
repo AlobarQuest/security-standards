@@ -91,9 +91,11 @@ go_readable() {
   if [ $(( 8#$mode & 8#077 )) -ne 0 ]; then echo yes; else echo no; fi
 }
 
+# Feed `grep -q` with `< <(cmd)`, not a pipe. It stops reading at the first match, and under pipefail the
+# command that it cut off can then turn a match into "no match".
 # is this an actual PEM private key (not a CA bundle / Keynote / public cert)?
 is_private_key() {
-  head -c 400 "$1" 2>/dev/null | grep -q -- '-----BEGIN \(RSA \|EC \|OPENSSH \|DSA \|PGP \)\?PRIVATE KEY-----'
+  grep -q -- '-----BEGIN \(RSA \|EC \|OPENSSH \|DSA \|PGP \)\?PRIVATE KEY-----' < <(head -c 400 "$1" 2>/dev/null)
 }
 
 echo "=== security-scan $TS ===" | tee "$LOG"
@@ -178,7 +180,7 @@ fi
 # ---------------------------------------------------------------------------
 if have lsof; then
   for port in 6379 5433 6001 6002 8000 8766 9876; do
-    if lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null | grep -q '0\.0\.0\.0:'; then
+    if grep -q '0\.0\.0\.0:' < <(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); then
       emit FAIL listener.lan_exposed "port $port bound to 0.0.0.0 (want 127.0.0.1)"
     fi
   done
@@ -222,7 +224,7 @@ else
   emit PASS os.critical_updates "auto-apply off (deliberate on this machine; patches applied on purpose)"
 fi
 if have spctl; then
-  if spctl --status 2>/dev/null | grep -q 'assessments enabled'; then emit PASS os.gatekeeper "Gatekeeper on"; else emit FAIL os.gatekeeper "Gatekeeper off"; fi
+  if grep -q 'assessments enabled' < <(spctl --status 2>/dev/null); then emit PASS os.gatekeeper "Gatekeeper on"; else emit FAIL os.gatekeeper "Gatekeeper off"; fi
 fi
 
 # ---------------------------------------------------------------------------
