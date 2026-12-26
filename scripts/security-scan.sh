@@ -91,6 +91,11 @@ go_readable() {
   if [ $(( 8#$mode & 8#077 )) -ne 0 ]; then echo yes; else echo no; fi
 }
 
+# does lsof's list, on stdin, have a listener on every address? macOS writes that address as `*`.
+open_to_network() {
+  grep -qE 'TCP (\*|0\.0\.0\.0|\[::\]):[0-9]+ \(LISTEN\)'
+}
+
 # Feed `grep -q` with `< <(cmd)`, not a pipe. It stops reading at the first match, and under pipefail the
 # command that it cut off can then turn a match into "no match".
 # is this an actual PEM private key (not a CA bundle / Keynote / public cert)?
@@ -176,12 +181,12 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Sensitive listeners bound to 0.0.0.0
+# 5. Sensitive listeners open on every address
 # ---------------------------------------------------------------------------
 if have lsof; then
   for port in 6379 5433 6001 6002 8000 8766 9876; do
-    if grep -q '0\.0\.0\.0:' < <(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); then
-      emit FAIL listener.lan_exposed "port $port bound to 0.0.0.0 (want 127.0.0.1)"
+    if open_to_network < <(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null); then
+      emit FAIL listener.lan_exposed "port $port open on every address (want 127.0.0.1)"
     fi
   done
 else
