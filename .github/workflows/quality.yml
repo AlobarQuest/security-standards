@@ -164,7 +164,8 @@ jobs:
     name: Gate integrity
     # A new or force-pushed `preview` has no earlier commit to compare with. Its work is scanned in
     # the pull request that takes it to main.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    # Not on the nightly `schedule` run: it has no base commit, so the scan fails with "--head needs --base".
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
 
     steps:
